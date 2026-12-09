@@ -1,0 +1,451 @@
+<Window x:Class="CaboGame.GameWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Cabo — сетевая партия"
+        Height="820" Width="1200"
+        WindowStartupLocation="CenterScreen"
+        Background="#101010"
+        Closed="Window_Closed"
+        PreviewKeyDown="Window_PreviewKeyDown">
+
+    <Window.Resources>
+        <!-- Обычная кнопка: тёмно-серая; при наведении — подсветка и лёгкое увеличение -->
+        <Style x:Key="Btn" TargetType="Button">
+            <Setter Property="Background" Value="#262626"/>
+            <Setter Property="Foreground" Value="#CFCFCF"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="Padding" Value="14,0"/>
+            <Setter Property="Margin" Value="5,0"/>
+            <Setter Property="BorderBrush" Value="#3D3D3D"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}"
+                                RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <ScaleTransform ScaleX="1" ScaleY="1"/>
+                            </Border.RenderTransform>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#3A3A3A"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#5E5E5E"/>
+                                <Setter TargetName="Bd" Property="RenderTransform">
+                                    <Setter.Value><ScaleTransform ScaleX="1.05" ScaleY="1.05"/></Setter.Value>
+                                </Setter>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.35"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- CABO: светлая кнопка на тёмном столе; наведение — ещё светлее -->
+        <Style x:Key="CaboBtn" TargetType="Button">
+            <Setter Property="Background" Value="#DCDCDC"/>
+            <Setter Property="Foreground" Value="#0F0F0F"/>
+            <Setter Property="BorderBrush" Value="#9A9A9A"/>
+            <Setter Property="FontSize" Value="17"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="Padding" Value="14,0"/>
+            <Setter Property="Margin" Value="5,0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}"
+                                RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <ScaleTransform ScaleX="1" ScaleY="1"/>
+                            </Border.RenderTransform>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#FFFFFF"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#C9C9C9"/>
+                                <Setter TargetName="Bd" Property="RenderTransform">
+                                    <Setter.Value><ScaleTransform ScaleX="1.05" ScaleY="1.05"/></Setter.Value>
+                                </Setter>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.35"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Крупная кнопка в оверлеях -->
+        <Style x:Key="BigBtn" TargetType="Button" BasedOn="{StaticResource Btn}">
+            <Setter Property="Height" Value="54"/>
+            <Setter Property="FontSize" Value="17"/>
+        </Style>
+
+        <!-- Панель -->
+        <Style x:Key="Panel" TargetType="Border">
+            <Setter Property="Background" Value="#181818"/>
+            <Setter Property="BorderBrush" Value="#2C2C2C"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+        </Style>
+
+        <!-- Подписи -->
+        <Style x:Key="Caption" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#7E7E7E"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+
+        <!-- Переключатель «Память»: монохромный, без системного акцента -->
+        <Style x:Key="MemToggle" TargetType="ToggleButton">
+            <Setter Property="Background" Value="#262626"/>
+            <Setter Property="Foreground" Value="#CFCFCF"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="BorderBrush" Value="#3D3D3D"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}"
+                                RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <ScaleTransform ScaleX="1" ScaleY="1"/>
+                            </Border.RenderTransform>
+                            <ContentPresenter x:Name="Cp"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              TextElement.Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#3A3A3A"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#5E5E5E"/>
+                                <Setter TargetName="Bd" Property="RenderTransform">
+                                    <Setter.Value><ScaleTransform ScaleX="1.05" ScaleY="1.05"/></Setter.Value>
+                                </Setter>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#C9C9C9"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#9A9A9A"/>
+                                <Setter TargetName="Cp" Property="TextElement.Foreground" Value="#101010"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ======== Шапка ======== -->
+        <Border Grid.Row="0" Style="{StaticResource Panel}" Padding="14,8" Margin="0,0,0,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0" x:Name="RoundLabel" Text="РАУНД 1"
+                           FontSize="14" FontWeight="Bold" Foreground="#9E9E9E"
+                           VerticalAlignment="Center" Margin="0,0,18,0"/>
+
+                <TextBlock Grid.Column="1" x:Name="TurnLabel" Text="Ход"
+                           FontSize="15" FontWeight="Bold" Foreground="#E0E0E0"
+                           VerticalAlignment="Center"/>
+
+                <TextBlock Grid.Column="2" x:Name="ScoreLabel" Text="0 : 0"
+                           FontSize="15" FontWeight="Bold" Foreground="#C9C9C9"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+                <TextBlock Grid.Column="3" x:Name="DeckLabel" Text="Колода: 43"
+                           Foreground="#8A8A8A" VerticalAlignment="Center" Margin="0,0,14,0"/>
+
+                <ToggleButton Grid.Column="4" x:Name="MemoryToggle"
+                              Content="Память"
+                              IsChecked="True" Style="{StaticResource MemToggle}" Margin="0,0,8,0"
+                              Checked="Memory_Changed" Unchecked="Memory_Changed"/>
+
+                <Button Grid.Column="5" x:Name="RulesButton" Content="Правила" Style="{StaticResource Btn}"
+                        Height="32" Click="Rules_Click" Margin="0,0,8,0"/>
+
+                <Button Grid.Column="6" x:Name="MenuButton" Content="Меню" Style="{StaticResource Btn}"
+                        Height="32" Click="Menu_Click"/>
+            </Grid>
+        </Border>
+
+        <!-- ======== Стол: ряды игроков по краям, в центре — колода и сброс ======== -->
+        <Border Grid.Row="1" Background="#141414" BorderBrush="#242424"
+                BorderThickness="1" CornerRadius="10" Margin="0,4">
+            <Grid x:Name="TableGrid" Margin="18">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Надпись «ход игрока», пока другие делают ход (левый верхний угол стола) -->
+                <Border x:Name="WaitBadge" Grid.Row="0" Grid.Column="0" Visibility="Collapsed"
+                        Background="#1C1C1C" BorderBrush="#3D3D3D" BorderThickness="1"
+                        CornerRadius="8" Padding="14,9"
+                        HorizontalAlignment="Left" VerticalAlignment="Top"
+                        AutomationProperties.Name="ход игрока">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse x:Name="WaitDot" Width="8" Height="8" Fill="#8E8E8E"
+                                 Margin="0,0,10,0" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="WaitBadgeText" Text="ХОД ИГРОКА"
+                                   Foreground="#D2D2D2" FontSize="14" FontWeight="SemiBold"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+                <!-- Центральная зона: положение колоды/сброса/статуса задаётся кодом по числу игроков -->
+                <Grid x:Name="CenterZone" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                      RenderTransformOrigin="0.5,0.5">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Колода (стопка рубашкой вверх) -->
+                    <StackPanel x:Name="DeckPanel" Grid.Row="0" Grid.Column="0"
+                                VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <Grid x:Name="DeckPileView" Width="124" Height="176"
+                              Cursor="Hand" MouseLeftButtonUp="DeckPile_Click"
+                              MouseEnter="DeckPile_MouseEnter" MouseLeave="DeckPile_MouseLeave"
+                              RenderTransformOrigin="0.5,0.5">
+                            <Border x:Name="DeckShade3" Width="124" Height="176" CornerRadius="8"
+                                    Background="#1C1C1C" BorderBrush="#2E2E2E" BorderThickness="1"
+                                    RenderTransformOrigin="0.5,0.5">
+                                <Border.RenderTransform><RotateTransform Angle="-3"/></Border.RenderTransform>
+                            </Border>
+                            <Border x:Name="DeckShade2" Width="124" Height="176" CornerRadius="8"
+                                    Background="#202020" BorderBrush="#333333" BorderThickness="1"
+                                    RenderTransformOrigin="0.5,0.5">
+                                <Border.RenderTransform><RotateTransform Angle="2"/></Border.RenderTransform>
+                            </Border>
+                            <Border x:Name="DeckZone" Width="124" Height="176" CornerRadius="8"
+                                    Background="#1C1C1C" BorderBrush="#3A3A3A" BorderThickness="1"/>
+                        </Grid>
+                        <TextBlock x:Name="DeckCaption" Text="КОЛОДА" Style="{StaticResource Caption}"
+                                   HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                        <TextBlock x:Name="DeckHoverLabel" Text="" FontWeight="Bold" FontSize="12"
+                                   Foreground="#D0D0D0" HorizontalAlignment="Center"
+                                   Margin="0,5,0,0" Visibility="Collapsed"/>
+                    </StackPanel>
+
+                    <!-- Центр: статус, сообщение, подсказка -->
+                    <StackPanel x:Name="StatusPanel" Grid.Row="0" Grid.Column="1"
+                                VerticalAlignment="Center" HorizontalAlignment="Center"
+                                Margin="28,0">
+                        <TextBlock x:Name="StatusText" Text="" TextWrapping="Wrap" MaxWidth="560"
+                                   FontSize="16" Foreground="#D2D2D2"
+                                   HorizontalAlignment="Center" TextAlignment="Center" LineHeight="22"/>
+                        <TextBlock x:Name="MessageText" Text="" TextWrapping="Wrap" MaxWidth="560"
+                                   FontSize="13" Foreground="#8E8E8E" FontStyle="Italic"
+                                   HorizontalAlignment="Center" TextAlignment="Center" Margin="0,8,0,0"
+                                   Visibility="Collapsed"/>
+
+                        <!-- Подсказка новичку: что можно делать и почему -->
+                        <Border Background="#161616" BorderBrush="#2A2A2A" BorderThickness="1"
+                                CornerRadius="6" Padding="14,9" Margin="0,12,0,0"
+                                HorizontalAlignment="Center" MaxWidth="640">
+                            <TextBlock x:Name="HintText" Text="" TextWrapping="Wrap"
+                                       FontSize="12.5" Foreground="#7E7E7E" LineHeight="19"
+                                       TextAlignment="Left"/>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Сброс (фаска карт, как в кучке) -->
+                    <StackPanel x:Name="DiscardPanel" Grid.Row="0" Grid.Column="2"
+                                VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <Grid x:Name="DiscardPileView" Width="124" Height="176"
+                              Cursor="Hand" MouseLeftButtonUp="DiscardPile_Click"
+                              MouseEnter="DiscardPile_MouseEnter" MouseLeave="DiscardPile_MouseLeave"
+                              RenderTransformOrigin="0.5,0.5"/>
+                        <TextBlock x:Name="DiscardCaption" Text="СБРОС" Style="{StaticResource Caption}"
+                                   HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                        <TextBlock x:Name="DiscardHoverLabel" Text="" FontWeight="Bold" FontSize="12"
+                                   Foreground="#D0D0D0" HorizontalAlignment="Center"
+                                   Margin="0,5,0,0" Visibility="Collapsed"/>
+                    </StackPanel>
+
+                    <!-- Взятая карта (под статусом при 2–3, между колодой и сбросом при 4) -->
+                    <Border x:Name="DrawnSlot" Grid.Row="1" Grid.Column="1"
+                            Background="#1A1A1A" BorderBrush="#333333"
+                            BorderThickness="1" CornerRadius="8" Padding="14,10"
+                            HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Margin="0,16,0,0" Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <StackPanel VerticalAlignment="Center" Margin="0,0,18,0" MaxWidth="180">
+                                <TextBlock Text="ВЗЯТА КАРТА" Foreground="#9E9E9E" FontSize="12"
+                                           FontWeight="Bold"/>
+                                <TextBlock Text="положите в руку или сбросьте"
+                                           Foreground="#777777" FontSize="12" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <Border x:Name="DrawnCardHost" Width="96" Height="136"
+                                    CornerRadius="8" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Ряды игроков по краям стола добавляются кодом (свой край у каждого игрока) -->
+            </Grid>
+        </Border>
+
+        <!-- ======== Панель действий ======== -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
+            <Button x:Name="FinishPeekButton" Content="Завершить просмотр"
+                    Style="{StaticResource Btn}" Click="FinishPeek_Click" Visibility="Collapsed"/>
+            <Button x:Name="DrawButton" Content="Взять из колоды"
+                    Style="{StaticResource Btn}" Click="Draw_Click"/>
+            <Button x:Name="TakeDiscardButton" Content="Взять из сброса"
+                    Style="{StaticResource Btn}" Click="TakeDiscard_Click"/>
+            <Button x:Name="DiscardButton" Content="Сбросить взятую"
+                    Style="{StaticResource Btn}" Click="Discard_Click" Visibility="Collapsed"/>
+            <Button x:Name="SetToggleButton" Content="Одинаковые карты (набор)"
+                    Style="{StaticResource Btn}" Click="SetToggle_Click" Visibility="Collapsed"/>
+            <Button x:Name="SetConfirmButton" Content="Подтвердить набор"
+                    Style="{StaticResource Btn}" Click="SetConfirm_Click" Visibility="Collapsed"/>
+            <Button x:Name="SetCancelButton" Content="Отмена"
+                    Style="{StaticResource Btn}" Click="SetCancel_Click" Visibility="Collapsed"/>
+            <Button x:Name="CaboButton" Content="CABO!"
+                    Style="{StaticResource CaboBtn}" Click="Cabo_Click"/>
+        </StackPanel>
+
+        <!-- ======== Оверлей: способность? ======== -->
+        <Grid x:Name="AbilityOverlay" Visibility="Collapsed" Background="#F00D0D0D" Grid.RowSpan="3">
+            <Border Background="#181818" BorderBrush="#333333" BorderThickness="1"
+                    CornerRadius="10" Padding="26" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel>
+                    <TextBlock x:Name="AbilityQuestionText" Text="" FontSize="17" FontWeight="SemiBold"
+                               Foreground="#DCDCDC" TextWrapping="Wrap" TextAlignment="Center"
+                               MaxWidth="460"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
+                        <Button Content="Использовать" Width="190" Height="48"
+                                Style="{StaticResource Btn}" Click="AbilityYes_Click"/>
+                        <Button Content="Нет" Width="150" Height="48"
+                                Style="{StaticResource Btn}" Click="AbilityNo_Click" Margin="14,0,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ======== Оверлей: показ карты ======== -->
+        <Grid x:Name="RevealOverlay" Visibility="Collapsed" Background="#F50D0D0D" Grid.RowSpan="3">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock x:Name="RevealCaptionText" Text="Смотрите" FontSize="17"
+                           FontWeight="Bold" Foreground="#B5B5B5" HorizontalAlignment="Center"/>
+                <Border x:Name="RevealCardHost" Width="168" Height="238" Margin="0,16"
+                        CornerRadius="10" HorizontalAlignment="Center"/>
+                <TextBlock x:Name="RevealCountdownText" Text="3" FontSize="20" FontWeight="Bold"
+                           Foreground="#9A9A9A" HorizontalAlignment="Center"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- ======== Оверлей: уведомление игроку (вместо системных окон, поверх всех экранов) ======== -->
+        <Grid x:Name="NoticeOverlay" Visibility="Collapsed" Background="#F00D0D0D" Grid.RowSpan="3"
+              Panel.ZIndex="10">
+            <Border Background="#181818" BorderBrush="#3A3A3A" BorderThickness="1"
+                    CornerRadius="10" Padding="30,24" HorizontalAlignment="Center"
+                    VerticalAlignment="Center" MaxWidth="580">
+                <StackPanel>
+                    <TextBlock x:Name="NoticeTitleText" Text="Уведомление" FontSize="21"
+                               FontWeight="Bold" Foreground="#E0E0E0" HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="NoticeBodyText" Text="" FontSize="15" Foreground="#AEAEAE"
+                               TextWrapping="Wrap" TextAlignment="Center" LineHeight="22"
+                               Margin="0,14,0,0"/>
+                    <Button x:Name="NoticeOkButton" Content="Хорошо" Width="210"
+                            Style="{StaticResource BigBtn}" Click="NoticeOk_Click" Margin="0,22,0,0"/>
+                    <TextBlock x:Name="NoticeHintText" Text="" FontSize="12"
+                               Foreground="#6E6E6E" HorizontalAlignment="Center" Margin="0,10,0,0"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ======== Ожидание чужого хода: прозрачный слой блокирует нажатия, стол остаётся виден ======== -->
+        <Grid x:Name="WaitingOverlay" Visibility="Collapsed" Background="Transparent" Grid.RowSpan="3"
+              AutomationProperties.Name="ожидание хода игрока"/>
+
+        <!-- ======== Оверлей: итоги раунда ======== -->
+        <Grid x:Name="ResultOverlay" Visibility="Collapsed" Background="#F50D0D0D" Grid.RowSpan="3">
+            <Border Background="#181818" BorderBrush="#333333" BorderThickness="1"
+                    CornerRadius="10" Padding="30,24" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel MaxWidth="660">
+                    <TextBlock x:Name="ResultTitleText" Text="Раунд окончен"
+                               FontSize="26" FontWeight="Bold" Foreground="#E4E4E4"
+                               HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="ResultHandsText" Text="" FontSize="15" Foreground="#B0B0B0"
+                               TextAlignment="Center" HorizontalAlignment="Center" Margin="0,14,0,0"
+                               TextWrapping="Wrap" LineHeight="22"/>
+                    <TextBlock x:Name="ResultRoundText" Text="" FontSize="17" FontWeight="Bold"
+                               Foreground="#D6D6D6" TextAlignment="Center"
+                               HorizontalAlignment="Center" Margin="0,10,0,0"/>
+                    <TextBlock x:Name="ResultTotalText" Text="" FontSize="15" Foreground="#9E9E9E"
+                               TextAlignment="Center" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                    <TextBlock x:Name="ResultNotesText" Text="" FontSize="14" Foreground="#8A8A8A"
+                               TextAlignment="Center" HorizontalAlignment="Center" Margin="0,12,0,0"
+                               TextWrapping="Wrap" LineHeight="20"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,22,0,0">
+                        <Button x:Name="NextRoundButton" Content="Следующий раунд" Width="210"
+                                Style="{StaticResource BigBtn}" Click="NextRound_Click"/>
+                        <Button x:Name="NewGameButton" Content="Новая игра" Width="170"
+                                Style="{StaticResource BigBtn}" Click="NewGame_Click"
+                                Visibility="Collapsed" Margin="14,0,0,0"/>
+                        <Button Content="В меню" Width="120" Height="54" FontSize="15"
+                                Style="{StaticResource Btn}" Click="Menu_Click" Margin="14,0,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
