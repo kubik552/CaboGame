@@ -517,16 +517,16 @@ namespace CaboGame
 
             DiscardButton.Visibility = _engine.Phase == GamePhase.HoldingDrawn ? Visibility.Visible : Visibility.Collapsed;
 
+            // Набор для обмена: карты выбираются Shift + клик (всегда, даже среди закрытых),
+            // подтверждение — при выборе 2+, «Отмена» или клик по столу снимают выбор.
             bool canSet = _engine.Phase is GamePhase.HoldingDrawn or GamePhase.MustReplace;
-            SetToggleButton.Visibility = canSet && !_engine.SelectingSet && _engine.CanSelectSet()
-                ? Visibility.Visible : Visibility.Collapsed;
-            SetConfirmButton.Visibility = _engine.SelectingSet ? Visibility.Visible : Visibility.Collapsed;
-            SetCancelButton.Visibility = _engine.SelectingSet ? Visibility.Visible : Visibility.Collapsed;
-            if (_engine.SelectingSet)
+            int selectedCount = canSet ? _engine.MatchSelection.Count : 0;
+            SetConfirmButton.Visibility = selectedCount >= 2 ? Visibility.Visible : Visibility.Collapsed;
+            SetCancelButton.Visibility = selectedCount >= 1 ? Visibility.Visible : Visibility.Collapsed;
+            if (selectedCount >= 2)
             {
-                int m = _engine.MatchSelection.Count;
-                SetConfirmButton.Content = m >= 2 ? $"Обменять {m} → 1" : $"Выбрано {m} (нужно 2+)";
-                SetConfirmButton.IsEnabled = m >= 2;
+                SetConfirmButton.Content = $"Обменять {selectedCount} → 1";
+                SetConfirmButton.IsEnabled = true;
             }
 
             if (gameOverPhase)
@@ -751,7 +751,12 @@ namespace CaboGame
 
                 var captured = card;
                 var capturedOwner = ownerIndex;
-                element.MouseLeftButtonUp += (_, _) => OnCardClick(captured, capturedOwner);
+                element.MouseLeftButtonUp += (_, clickArgs) =>
+                {
+                    OnCardClick(captured, capturedOwner);
+                    // Клик по карте обработан — он не должен считаться кликом «по столу» (отменой выбора).
+                    clickArgs.Handled = true;
+                };
 
                 string state = faceUp ? $"открыта {card.Display}" : "закрыта";
                 int position = panel.Children.Count + 1;
@@ -805,11 +810,13 @@ namespace CaboGame
             int index = _engine.Players[ownerSeat].Hand.IndexOf(card);
             if (index < 0) return;
 
+            // Shift + клик по своей карте после взятия — выбрать/снять карту для обмена набором.
+            bool shift = (Keyboard.Modifiers & ModifierKeys.Shift) != 0;
             string? kind = _engine.Phase switch
             {
                 GamePhase.SetupPeek when isMine => PlayerAction.Kinds.PeekSetup,
                 GamePhase.HoldingDrawn or GamePhase.MustReplace when isMine =>
-                    _engine.SelectingSet ? PlayerAction.Kinds.SetMatch : PlayerAction.Kinds.Replace,
+                    shift ? PlayerAction.Kinds.SetMatch : PlayerAction.Kinds.Replace,
                 GamePhase.AbilityPeek when isMine => PlayerAction.Kinds.Peek,
                 GamePhase.AbilitySpy when !isMine => PlayerAction.Kinds.Spy,
                 GamePhase.AbilitySwapFirst when isMine => PlayerAction.Kinds.SwapFirst,
@@ -832,15 +839,31 @@ namespace CaboGame
 
         private void Draw_Click(object sender, RoutedEventArgs e) => Act(PlayerAction.Kinds.DrawDeck);
 
-        private void DeckPile_Click(object sender, MouseButtonEventArgs e) => Act(PlayerAction.Kinds.DrawDeck);
+        private void DeckPile_Click(object sender, MouseButtonEventArgs e)
+        {
+            e.Handled = true; // клик по колоде не считается кликом «по столу»
+            Act(PlayerAction.Kinds.DrawDeck);
+        }
 
         private void TakeDiscard_Click(object sender, RoutedEventArgs e) => Act(PlayerAction.Kinds.TakeDiscard);
 
         /// <summary>Клик по стопке сброса: пока держите взятую карту — сбросить её, иначе взять верхнюю.</summary>
         private void DiscardPile_Click(object sender, MouseButtonEventArgs e)
         {
+            e.Handled = true; // клик по сбросу не считается кликом «по столу»
             if (_engine.Phase == GamePhase.HoldingDrawn) Act(PlayerAction.Kinds.DiscardDrawn);
             else if (_engine.Phase == GamePhase.ChooseAction) Act(PlayerAction.Kinds.TakeDiscard);
+        }
+
+        /// <summary>Клик по пустому месту стола снимает выбор карт для обмена набором.</summary>
+        private void Table_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            if (!_stateArrived) return;
+            if (_engine.Phase is not (GamePhase.HoldingDrawn or GamePhase.MustReplace)) return;
+            if (_engine.MatchSelection.Count == 0) return;
+
+            Act(PlayerAction.Kinds.SetToggle); // снять выбор
+            e.Handled = true;
         }
 
         private void DiscardPile_MouseEnter(object sender, MouseEventArgs e)
@@ -911,8 +934,6 @@ namespace CaboGame
         }
 
         private void Discard_Click(object sender, RoutedEventArgs e) => Act(PlayerAction.Kinds.DiscardDrawn);
-
-        private void SetToggle_Click(object sender, RoutedEventArgs e) => Act(PlayerAction.Kinds.SetToggle);
 
         private void SetCancel_Click(object sender, RoutedEventArgs e) => Act(PlayerAction.Kinds.SetToggle);
 
@@ -1006,10 +1027,10 @@ namespace CaboGame
                     "Колода: 7–12 дают способность · Сброс: без способности · CABO: +5 за ошибку.",
 
                 GamePhase.HoldingDrawn =>
-                    "Замените свою карту кликом, сбросьте взятую или соберите набор 2–4 одинаковых.",
+                    "Клик — замена · Shift + клик — выбрать 2–4 карты для обмена · клик по столу — отмена.",
 
                 GamePhase.MustReplace =>
-                    "Кликните свою карту — она уйдёт в сброс.",
+                    "Кликните свою карту для замены · Shift + клик — выбрать 2–4 карты для обмена.",
 
                 GamePhase.ChooseAbility =>
                     "7–8 подсмотреть · 9–10 шпион · 11–12 обмен · можно отказаться.",

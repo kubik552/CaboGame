@@ -171,7 +171,7 @@ namespace CaboGame.Models
                 case PlayerAction.Kinds.TakeDiscard: TakeFromDiscard(); break;
                 case PlayerAction.Kinds.DiscardDrawn: DiscardDrawnCard(); break;
                 case PlayerAction.Kinds.Replace: ReplaceWithOwnCard(HandCard(seat, a.I)); break;
-                case PlayerAction.Kinds.SetToggle: ToggleSetMode(); break;
+                case PlayerAction.Kinds.SetToggle: ClearMatchSelection(); break;
                 case PlayerAction.Kinds.SetMatch: ToggleMatchCard(HandCard(seat, a.I)); break;
                 case PlayerAction.Kinds.SetConfirm: ConfirmSetExchange(); break;
                 case PlayerAction.Kinds.Ability: ResolveAbilityChoice(a.F); break;

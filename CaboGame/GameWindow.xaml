@@ -237,15 +237,17 @@
             </Grid>
         </Border>
 
-        <!-- ======== Стол: ряды игроков по краям, в центре — колода и сброс ======== -->
-        <Border Grid.Row="1" BorderBrush="#262626" BorderThickness="1" CornerRadius="14" Margin="0,4">
+        <!-- ======== Стол: ряды игроков по краям, в центре — колода и сброс, внизу — панель действий ======== -->
+        <Border x:Name="TableSurface" Grid.Row="1" BorderBrush="#262626" BorderThickness="1" CornerRadius="14" Margin="0,4"
+                MouseLeftButtonUp="Table_MouseLeftButtonUp">
             <Border.Background>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                     <GradientStop Color="#1A1A1A" Offset="0"/>
                     <GradientStop Color="#101010" Offset="1"/>
                 </LinearGradientBrush>
             </Border.Background>
-            <Grid x:Name="TableGrid" Margin="18">
+            <Grid>
+            <Grid x:Name="TableGrid" Margin="18,18,18,80">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
@@ -356,47 +358,42 @@
                                    Margin="0,5,0,0" Visibility="Collapsed"/>
                     </StackPanel>
 
-                    <!-- Взятая карта (под статусом при 2–3, между колодой и сбросом при 4) -->
-                    <Border x:Name="DrawnSlot" Grid.Row="1" Grid.Column="1"
-                            Background="#161616" BorderBrush="#303030"
-                            BorderThickness="1" CornerRadius="12" Padding="12,8,12,10"
-                            HorizontalAlignment="Center" VerticalAlignment="Center"
-                            Margin="0,16,0,0" Visibility="Collapsed">
-                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                            <TextBlock Text="ВЗЯТАЯ КАРТА" Style="{StaticResource MiniLabel}"
-                                       HorizontalAlignment="Center" Margin="0,0,0,5"/>
-                            <Border x:Name="DrawnCardHost" Width="96" Height="136"
-                                    CornerRadius="8" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Border>
+                    <!-- Взятая карта: просто лежит на столе, без рамки; подпись сверху -->
+                    <StackPanel x:Name="DrawnSlot" Grid.Row="1" Grid.Column="1"
+                                HorizontalAlignment="Center" VerticalAlignment="Center"
+                                Margin="0,16,0,0" Visibility="Collapsed">
+                        <TextBlock Text="ВЗЯТАЯ КАРТА" Style="{StaticResource MiniLabel}"
+                                   HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                        <Border x:Name="DrawnCardHost" Width="96" Height="136"
+                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </StackPanel>
                 </Grid>
 
                 <!-- Ряды игроков по краям стола добавляются кодом (свой край у каждого игрока) -->
             </Grid>
-        </Border>
 
-        <!-- ======== Панель действий ======== -->
-        <Border Grid.Row="2" HorizontalAlignment="Center" Margin="0,8,0,0"
-                Background="#161616" BorderBrush="#282828" BorderThickness="1"
-                CornerRadius="14" Padding="6,6">
-            <StackPanel Orientation="Horizontal">
-                <Button x:Name="FinishPeekButton" Content="Завершить просмотр"
-                        Style="{StaticResource Btn}" Click="FinishPeek_Click" Visibility="Collapsed"/>
-                <Button x:Name="DrawButton" Content="Взять из колоды"
-                        Style="{StaticResource Btn}" Click="Draw_Click"/>
-                <Button x:Name="TakeDiscardButton" Content="Взять из сброса"
-                        Style="{StaticResource Btn}" Click="TakeDiscard_Click"/>
-                <Button x:Name="DiscardButton" Content="Сбросить взятую"
-                        Style="{StaticResource Btn}" Click="Discard_Click" Visibility="Collapsed"/>
-                <Button x:Name="SetToggleButton" Content="Одинаковые карты (набор)"
-                        Style="{StaticResource Btn}" Click="SetToggle_Click" Visibility="Collapsed"/>
-                <Button x:Name="SetConfirmButton" Content="Подтвердить набор"
-                        Style="{StaticResource Btn}" Click="SetConfirm_Click" Visibility="Collapsed"/>
-                <Button x:Name="SetCancelButton" Content="Отмена"
-                        Style="{StaticResource Btn}" Click="SetCancel_Click" Visibility="Collapsed"/>
-                <Button x:Name="CaboButton" Content="CABO!"
-                        Style="{StaticResource CaboBtn}" Click="Cabo_Click"/>
-            </StackPanel>
+            <!-- Панель действий лежит на столе (у нижней кромки) -->
+            <Border x:Name="ActionBar" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,8"
+                    Background="#161616" BorderBrush="#282828" BorderThickness="1"
+                    CornerRadius="14" Padding="6,6">
+                <StackPanel Orientation="Horizontal">
+                    <Button x:Name="FinishPeekButton" Content="Завершить просмотр"
+                            Style="{StaticResource Btn}" Click="FinishPeek_Click" Visibility="Collapsed"/>
+                    <Button x:Name="DrawButton" Content="Взять из колоды"
+                            Style="{StaticResource Btn}" Click="Draw_Click"/>
+                    <Button x:Name="TakeDiscardButton" Content="Взять из сброса"
+                            Style="{StaticResource Btn}" Click="TakeDiscard_Click"/>
+                    <Button x:Name="DiscardButton" Content="Сбросить взятую"
+                            Style="{StaticResource Btn}" Click="Discard_Click" Visibility="Collapsed"/>
+                    <Button x:Name="SetConfirmButton" Content="Обменять 2 → 1"
+                            Style="{StaticResource Btn}" Click="SetConfirm_Click" Visibility="Collapsed"/>
+                    <Button x:Name="SetCancelButton" Content="Отмена"
+                            Style="{StaticResource Btn}" Click="SetCancel_Click" Visibility="Collapsed"/>
+                    <Button x:Name="CaboButton" Content="CABO!"
+                            Style="{StaticResource CaboBtn}" Click="Cabo_Click"/>
+                </StackPanel>
+            </Border>
+            </Grid>
         </Border>
 
         <!-- ======== Оверлей: способность? ======== -->

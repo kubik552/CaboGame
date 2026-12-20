@@ -306,43 +306,33 @@ namespace CaboGame.Models
 
         // ======================= Обмен набором (2–4 одинаковых) =======================
 
-        public bool CanSelectSet()
+        /// <summary>Снять выбор карт для обмена набором (клик по столу или кнопка «Отмена»).</summary>
+        public void ClearMatchSelection()
         {
-            if (Phase is not (GamePhase.HoldingDrawn or GamePhase.MustReplace)) return false;
-            return CurrentPlayer.Hand.GroupBy(c => c.Value).Any(g => g.Count() >= 2);
+            MatchSelection.Clear();
+            SelectingSet = false;
         }
 
-        public void ToggleSetMode()
+        /// <summary>
+        /// Переключить карту в наборе для обмена (Shift + клик). Доступно всегда после взятия карты —
+        /// даже если игрок не знает значений закрытых карт: совпадение проверяется при подтверждении.
+        /// </summary>
+        public void ToggleMatchCard(Card card)
         {
             Ensure(Phase is GamePhase.HoldingDrawn or GamePhase.MustReplace,
                 "Обмен набором доступен только после взятия карты.");
-
-            if (SelectingSet)
-            {
-                SelectingSet = false;
-                MatchSelection.Clear();
-            }
-            else
-            {
-                if (!CanSelectSet())
-                    throw new InvalidOperationException("На вашей руке нет двух одинаковых карт.");
-                SelectingSet = true;
-                MatchSelection.Clear();
-            }
-        }
-
-        public void ToggleMatchCard(Card card)
-        {
-            Ensure(SelectingSet, "Сначала включите режим набора.");
             if (!CurrentPlayer.Hand.Contains(card)) return;
 
             if (MatchSelection.Contains(card)) MatchSelection.Remove(card);
             else MatchSelection.Add(card);
+
+            SelectingSet = MatchSelection.Count > 0;
         }
 
         public void ConfirmSetExchange()
         {
-            Ensure(SelectingSet, "Режим набора не включён.");
+            Ensure(Phase is GamePhase.HoldingDrawn or GamePhase.MustReplace,
+                "Обмен набором доступен только после взятия карты.");
             if (MatchSelection.Count < 2)
                 throw new InvalidOperationException("Выберите не менее двух одинаковых карт.");
 
