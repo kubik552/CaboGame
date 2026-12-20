@@ -4,9 +4,15 @@
         Title="Cabo — сетевая партия"
         Height="820" Width="1200"
         WindowStartupLocation="CenterScreen"
-        Background="#101010"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
         Closed="Window_Closed"
         PreviewKeyDown="Window_PreviewKeyDown">
+    <Window.Background>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#161616" Offset="0"/>
+            <GradientStop Color="#0B0B0B" Offset="1"/>
+        </LinearGradientBrush>
+    </Window.Background>
 
     <Window.Resources>
         <!-- Обычная кнопка: тёмно-серая; при наведении — подсветка и лёгкое увеличение -->
@@ -108,7 +114,14 @@
             <Setter Property="Background" Value="#181818"/>
             <Setter Property="BorderBrush" Value="#2C2C2C"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="CornerRadius" Value="12"/>
+        </Style>
+
+        <!-- Надпись на карточке-плашке (например, «ВЗЯТАЯ КАРТА») -->
+        <Style x:Key="MiniLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#9C9C9C"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
         </Style>
 
         <!-- Подписи -->
@@ -174,9 +187,10 @@
         </Grid.RowDefinitions>
 
         <!-- ======== Шапка ======== -->
-        <Border Grid.Row="0" Style="{StaticResource Panel}" Padding="14,8" Margin="0,0,0,8">
+        <Border Grid.Row="0" Style="{StaticResource Panel}" Padding="14,7" Margin="0,0,0,8">
             <Grid>
                 <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
@@ -186,37 +200,51 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <TextBlock Grid.Column="0" x:Name="RoundLabel" Text="РАУНД 1"
-                           FontSize="14" FontWeight="Bold" Foreground="#9E9E9E"
-                           VerticalAlignment="Center" Margin="0,0,18,0"/>
+                <TextBlock Grid.Column="0" Text="CABO" FontSize="15" FontWeight="Black"
+                           Foreground="#F0F0F0" VerticalAlignment="Center" Margin="2,0,16,0"/>
 
-                <TextBlock Grid.Column="1" x:Name="TurnLabel" Text="Ход"
-                           FontSize="15" FontWeight="Bold" Foreground="#E0E0E0"
+                <Border Grid.Column="1" Background="#1C1C1C" BorderBrush="#303030" BorderThickness="1"
+                        CornerRadius="10" Padding="10,4,10,3" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <TextBlock x:Name="RoundLabel" Text="РАУНД 1"
+                               FontSize="12" FontWeight="SemiBold" Foreground="#A8A8A8"/>
+                </Border>
+
+                <TextBlock Grid.Column="2" x:Name="TurnLabel" Text="Ход"
+                           FontSize="15" FontWeight="SemiBold" Foreground="#E6E6E6"
                            VerticalAlignment="Center"/>
 
-                <TextBlock Grid.Column="2" x:Name="ScoreLabel" Text="0 : 0"
-                           FontSize="15" FontWeight="Bold" Foreground="#C9C9C9"
-                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <Border Grid.Column="3" Background="#1A1A1A" BorderBrush="#2C2C2C" BorderThickness="1"
+                        CornerRadius="11" Padding="16,4" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock x:Name="ScoreLabel" Text="0 : 0"
+                               FontSize="14" FontWeight="SemiBold" Foreground="#D6D6D6"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
 
-                <TextBlock Grid.Column="3" x:Name="DeckLabel" Text="Колода: 43"
-                           Foreground="#8A8A8A" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                <TextBlock Grid.Column="4" x:Name="DeckLabel" Text="КОЛОДА · 43"
+                           FontSize="12" FontWeight="SemiBold" Foreground="#8E8E8E"
+                           VerticalAlignment="Center" Margin="0,0,14,0"/>
 
-                <ToggleButton Grid.Column="4" x:Name="MemoryToggle"
+                <ToggleButton Grid.Column="5" x:Name="MemoryToggle"
                               Content="Память"
                               IsChecked="True" Style="{StaticResource MemToggle}" Margin="0,0,8,0"
                               Checked="Memory_Changed" Unchecked="Memory_Changed"/>
 
-                <Button Grid.Column="5" x:Name="RulesButton" Content="Правила" Style="{StaticResource Btn}"
+                <Button Grid.Column="6" x:Name="RulesButton" Content="Правила" Style="{StaticResource Btn}"
                         Height="32" Click="Rules_Click" Margin="0,0,8,0"/>
 
-                <Button Grid.Column="6" x:Name="MenuButton" Content="Меню" Style="{StaticResource Btn}"
+                <Button Grid.Column="7" x:Name="MenuButton" Content="Меню" Style="{StaticResource Btn}"
                         Height="32" Click="Menu_Click"/>
             </Grid>
         </Border>
 
         <!-- ======== Стол: ряды игроков по краям, в центре — колода и сброс ======== -->
-        <Border Grid.Row="1" Background="#141414" BorderBrush="#242424"
-                BorderThickness="1" CornerRadius="10" Margin="0,4">
+        <Border Grid.Row="1" BorderBrush="#262626" BorderThickness="1" CornerRadius="14" Margin="0,4">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#1A1A1A" Offset="0"/>
+                    <GradientStop Color="#101010" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
             <Grid x:Name="TableGrid" Margin="18">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -231,15 +259,15 @@
 
                 <!-- Надпись «ход игрока», пока другие делают ход (левый верхний угол стола) -->
                 <Border x:Name="WaitBadge" Grid.Row="0" Grid.Column="0" Visibility="Collapsed"
-                        Background="#1C1C1C" BorderBrush="#3D3D3D" BorderThickness="1"
-                        CornerRadius="8" Padding="14,9"
+                        Background="#181818" BorderBrush="#3A3A3A" BorderThickness="1"
+                        CornerRadius="10" Padding="13,8"
                         HorizontalAlignment="Left" VerticalAlignment="Top"
                         AutomationProperties.Name="ход игрока">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Ellipse x:Name="WaitDot" Width="8" Height="8" Fill="#8E8E8E"
+                        <Ellipse x:Name="WaitDot" Width="8" Height="8" Fill="#EDEDED"
                                  Margin="0,0,10,0" VerticalAlignment="Center"/>
                         <TextBlock x:Name="WaitBadgeText" Text="ХОД ИГРОКА"
-                                   Foreground="#D2D2D2" FontSize="14" FontWeight="SemiBold"
+                                   Foreground="#E2E2E2" FontSize="13.5" FontWeight="SemiBold"
                                    VerticalAlignment="Center"/>
                     </StackPanel>
                 </Border>
@@ -283,25 +311,34 @@
                                    Margin="0,5,0,0" Visibility="Collapsed"/>
                     </StackPanel>
 
-                    <!-- Центр: статус, сообщение, подсказка -->
+                    <!-- Центр: статус, сообщение, компактная подсказка -->
                     <StackPanel x:Name="StatusPanel" Grid.Row="0" Grid.Column="1"
                                 VerticalAlignment="Center" HorizontalAlignment="Center"
                                 Margin="28,0">
                         <TextBlock x:Name="StatusText" Text="" TextWrapping="Wrap" MaxWidth="560"
-                                   FontSize="16" Foreground="#D2D2D2"
+                                   FontSize="16" FontWeight="SemiBold" Foreground="#E4E4E4"
                                    HorizontalAlignment="Center" TextAlignment="Center" LineHeight="22"/>
                         <TextBlock x:Name="MessageText" Text="" TextWrapping="Wrap" MaxWidth="560"
-                                   FontSize="13" Foreground="#8E8E8E" FontStyle="Italic"
-                                   HorizontalAlignment="Center" TextAlignment="Center" Margin="0,8,0,0"
+                                   FontSize="12.5" Foreground="#8E8E8E" FontStyle="Italic"
+                                   HorizontalAlignment="Center" TextAlignment="Center" Margin="0,6,0,0"
                                    Visibility="Collapsed"/>
 
-                        <!-- Подсказка новичку: что можно делать и почему -->
-                        <Border Background="#161616" BorderBrush="#2A2A2A" BorderThickness="1"
-                                CornerRadius="6" Padding="14,9" Margin="0,12,0,0"
-                                HorizontalAlignment="Center" MaxWidth="640">
-                            <TextBlock x:Name="HintText" Text="" TextWrapping="Wrap"
-                                       FontSize="12.5" Foreground="#7E7E7E" LineHeight="19"
-                                       TextAlignment="Left"/>
+                        <!-- Подсказка новичку: маленькая иконка и одна короткая строка -->
+                        <Border x:Name="HintBox" Background="#151515" BorderBrush="#2A2A2A"
+                                BorderThickness="1" CornerRadius="13" Padding="11,6,14,6"
+                                Margin="0,10,0,0" HorizontalAlignment="Center" MaxWidth="640">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Width="18" Height="18" CornerRadius="9" Background="#2B2B2B"
+                                        Margin="0,0,9,0" VerticalAlignment="Center">
+                                    <TextBlock Text="i" FontFamily="Georgia" FontStyle="Italic"
+                                               FontWeight="Bold" FontSize="12" Foreground="#CFCFCF"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               Margin="0,-1,0,0"/>
+                                </Border>
+                                <TextBlock x:Name="HintText" Text="" TextWrapping="Wrap"
+                                           FontSize="12.5" Foreground="#9C9C9C" LineHeight="17"
+                                           VerticalAlignment="Center" TextAlignment="Left"/>
+                            </StackPanel>
                         </Border>
                     </StackPanel>
 
@@ -321,17 +358,13 @@
 
                     <!-- Взятая карта (под статусом при 2–3, между колодой и сбросом при 4) -->
                     <Border x:Name="DrawnSlot" Grid.Row="1" Grid.Column="1"
-                            Background="#1A1A1A" BorderBrush="#333333"
-                            BorderThickness="1" CornerRadius="8" Padding="14,10"
+                            Background="#161616" BorderBrush="#303030"
+                            BorderThickness="1" CornerRadius="12" Padding="12,8,12,10"
                             HorizontalAlignment="Center" VerticalAlignment="Center"
                             Margin="0,16,0,0" Visibility="Collapsed">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <StackPanel VerticalAlignment="Center" Margin="0,0,18,0" MaxWidth="180">
-                                <TextBlock Text="ВЗЯТА КАРТА" Foreground="#9E9E9E" FontSize="12"
-                                           FontWeight="Bold"/>
-                                <TextBlock Text="положите в руку или сбросьте"
-                                           Foreground="#777777" FontSize="12" TextWrapping="Wrap"/>
-                            </StackPanel>
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <TextBlock Text="ВЗЯТАЯ КАРТА" Style="{StaticResource MiniLabel}"
+                                       HorizontalAlignment="Center" Margin="0,0,0,5"/>
                             <Border x:Name="DrawnCardHost" Width="96" Height="136"
                                     CornerRadius="8" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </StackPanel>
@@ -343,29 +376,36 @@
         </Border>
 
         <!-- ======== Панель действий ======== -->
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
-            <Button x:Name="FinishPeekButton" Content="Завершить просмотр"
-                    Style="{StaticResource Btn}" Click="FinishPeek_Click" Visibility="Collapsed"/>
-            <Button x:Name="DrawButton" Content="Взять из колоды"
-                    Style="{StaticResource Btn}" Click="Draw_Click"/>
-            <Button x:Name="TakeDiscardButton" Content="Взять из сброса"
-                    Style="{StaticResource Btn}" Click="TakeDiscard_Click"/>
-            <Button x:Name="DiscardButton" Content="Сбросить взятую"
-                    Style="{StaticResource Btn}" Click="Discard_Click" Visibility="Collapsed"/>
-            <Button x:Name="SetToggleButton" Content="Одинаковые карты (набор)"
-                    Style="{StaticResource Btn}" Click="SetToggle_Click" Visibility="Collapsed"/>
-            <Button x:Name="SetConfirmButton" Content="Подтвердить набор"
-                    Style="{StaticResource Btn}" Click="SetConfirm_Click" Visibility="Collapsed"/>
-            <Button x:Name="SetCancelButton" Content="Отмена"
-                    Style="{StaticResource Btn}" Click="SetCancel_Click" Visibility="Collapsed"/>
-            <Button x:Name="CaboButton" Content="CABO!"
-                    Style="{StaticResource CaboBtn}" Click="Cabo_Click"/>
-        </StackPanel>
+        <Border Grid.Row="2" HorizontalAlignment="Center" Margin="0,8,0,0"
+                Background="#161616" BorderBrush="#282828" BorderThickness="1"
+                CornerRadius="14" Padding="6,6">
+            <StackPanel Orientation="Horizontal">
+                <Button x:Name="FinishPeekButton" Content="Завершить просмотр"
+                        Style="{StaticResource Btn}" Click="FinishPeek_Click" Visibility="Collapsed"/>
+                <Button x:Name="DrawButton" Content="Взять из колоды"
+                        Style="{StaticResource Btn}" Click="Draw_Click"/>
+                <Button x:Name="TakeDiscardButton" Content="Взять из сброса"
+                        Style="{StaticResource Btn}" Click="TakeDiscard_Click"/>
+                <Button x:Name="DiscardButton" Content="Сбросить взятую"
+                        Style="{StaticResource Btn}" Click="Discard_Click" Visibility="Collapsed"/>
+                <Button x:Name="SetToggleButton" Content="Одинаковые карты (набор)"
+                        Style="{StaticResource Btn}" Click="SetToggle_Click" Visibility="Collapsed"/>
+                <Button x:Name="SetConfirmButton" Content="Подтвердить набор"
+                        Style="{StaticResource Btn}" Click="SetConfirm_Click" Visibility="Collapsed"/>
+                <Button x:Name="SetCancelButton" Content="Отмена"
+                        Style="{StaticResource Btn}" Click="SetCancel_Click" Visibility="Collapsed"/>
+                <Button x:Name="CaboButton" Content="CABO!"
+                        Style="{StaticResource CaboBtn}" Click="Cabo_Click"/>
+            </StackPanel>
+        </Border>
 
         <!-- ======== Оверлей: способность? ======== -->
-        <Grid x:Name="AbilityOverlay" Visibility="Collapsed" Background="#F00D0D0D" Grid.RowSpan="3">
-            <Border Background="#181818" BorderBrush="#333333" BorderThickness="1"
-                    CornerRadius="10" Padding="26" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Grid x:Name="AbilityOverlay" Visibility="Collapsed" Background="#E60A0A0A" Grid.RowSpan="3">
+            <Border Background="#191919" BorderBrush="#343434" BorderThickness="1"
+                    CornerRadius="14" Padding="28,24" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="32" ShadowDepth="0" Opacity="0.55" Color="#000000"/>
+                </Border.Effect>
                 <StackPanel>
                     <TextBlock x:Name="AbilityQuestionText" Text="" FontSize="17" FontWeight="SemiBold"
                                Foreground="#DCDCDC" TextWrapping="Wrap" TextAlignment="Center"
@@ -381,7 +421,7 @@
         </Grid>
 
         <!-- ======== Оверлей: показ карты ======== -->
-        <Grid x:Name="RevealOverlay" Visibility="Collapsed" Background="#F50D0D0D" Grid.RowSpan="3">
+        <Grid x:Name="RevealOverlay" Visibility="Collapsed" Background="#F20A0A0A" Grid.RowSpan="3">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                 <TextBlock x:Name="RevealCaptionText" Text="Смотрите" FontSize="17"
                            FontWeight="Bold" Foreground="#B5B5B5" HorizontalAlignment="Center"/>
@@ -395,9 +435,12 @@
         <!-- ======== Оверлей: уведомление игроку (вместо системных окон, поверх всех экранов) ======== -->
         <Grid x:Name="NoticeOverlay" Visibility="Collapsed" Background="#F00D0D0D" Grid.RowSpan="3"
               Panel.ZIndex="10">
-            <Border Background="#181818" BorderBrush="#3A3A3A" BorderThickness="1"
-                    CornerRadius="10" Padding="30,24" HorizontalAlignment="Center"
+            <Border Background="#191919" BorderBrush="#3A3A3A" BorderThickness="1"
+                    CornerRadius="14" Padding="30,24" HorizontalAlignment="Center"
                     VerticalAlignment="Center" MaxWidth="580">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="32" ShadowDepth="0" Opacity="0.55" Color="#000000"/>
+                </Border.Effect>
                 <StackPanel>
                     <TextBlock x:Name="NoticeTitleText" Text="Уведомление" FontSize="21"
                                FontWeight="Bold" Foreground="#E0E0E0" HorizontalAlignment="Center"/>
@@ -417,9 +460,12 @@
               AutomationProperties.Name="ожидание хода игрока"/>
 
         <!-- ======== Оверлей: итоги раунда ======== -->
-        <Grid x:Name="ResultOverlay" Visibility="Collapsed" Background="#F50D0D0D" Grid.RowSpan="3">
-            <Border Background="#181818" BorderBrush="#333333" BorderThickness="1"
-                    CornerRadius="10" Padding="30,24" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Grid x:Name="ResultOverlay" Visibility="Collapsed" Background="#EC0A0A0A" Grid.RowSpan="3">
+            <Border Background="#191919" BorderBrush="#343434" BorderThickness="1"
+                    CornerRadius="14" Padding="32,26" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="34" ShadowDepth="0" Opacity="0.55" Color="#000000"/>
+                </Border.Effect>
                 <StackPanel MaxWidth="660">
                     <TextBlock x:Name="ResultTitleText" Text="Раунд окончен"
                                FontSize="26" FontWeight="Bold" Foreground="#E4E4E4"

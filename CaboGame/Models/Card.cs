@@ -5,12 +5,12 @@
 
     /// <summary>
     /// Карта колоды Cabo. Значения 0–13 (0 — лучшая, 13 — худшая).
+    /// У карты только достоинство.
     /// Способности: 7–8 «подсмотреть», 9–10 «шпион», 11–12 «обмен».
     /// </summary>
     public class Card
     {
         public int Value { get; }
-        public string Suit { get; }
 
         /// <summary>Максимум игроков за столом.</summary>
         public const int MaxKnown = 4;
@@ -18,10 +18,9 @@
         /// <summary>Кому известно содержимое карты (индекс = номер игрока за столом 0..3).</summary>
         public bool[] KnownBy { get; } = new bool[MaxKnown];
 
-        public Card(int value, string suit)
+        public Card(int value)
         {
             Value = value;
-            Suit = suit;
         }
 
         public bool IsKnownBy(int playerIndex) =>
@@ -34,8 +33,6 @@
 
         public void RevealToAll() => Array.Fill(KnownBy, true);
 
-        public bool IsRed => Suit == "♥" || Suit == "♦";
-
         public CardAbility Ability => Value switch
         {
             7 or 8 => CardAbility.Peek,
@@ -47,13 +44,13 @@
         /// <summary>Карта выбора: способность срабатывает только при сбросе сразу после взятия из колоды.</summary>
         public bool IsChoiceCard => Ability != CardAbility.None;
 
-        public string Display => $"{Value}{Suit}";
+        public string Display => Value.ToString();
 
         public string AbilityName => Ability switch
         {
-            CardAbility.Peek => "Подсмотреть (Peek): взгляните на одну из своих карт",
-            CardAbility.Spy => "Шпион (Spy): взгляните на карту соперника",
-            CardAbility.Swap => "Обмен (Swap): поменяйтесь картой с соперником, не глядя",
+            CardAbility.Peek => "«Подсмотреть»: взгляните на одну из своих карт",
+            CardAbility.Spy => "«Шпион»: взгляните на карту соперника",
+            CardAbility.Swap => "«Обмен»: поменяйтесь картой с соперником, не глядя",
             _ => string.Empty
         };
 

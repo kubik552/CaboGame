@@ -133,7 +133,7 @@ namespace CaboGame.Models
         private static Card? ImportCard(CardDto? cd)
         {
             if (cd == null) return null;
-            var card = new Card(cd.V, cd.S);
+            var card = new Card(cd.V);
             for (int i = 0; i < cd.K.Length && i < card.KnownBy.Length; i++)
                 card.KnownBy[i] = cd.K[i];
             return card;

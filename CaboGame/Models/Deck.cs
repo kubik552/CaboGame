@@ -5,26 +5,25 @@ using System.Linq;
 namespace CaboGame.Models
 {
     /// <summary>
-    /// Классическая колода Cabo: 52 карты.
-    /// 0 — две карты, 1–12 — по четыре (по одной каждой масти), 13 — две карты.
+    /// Колода Cabo: 52 карты.
+    /// 0 — две карты, 1–12 — по четыре, 13 — две карты.
     /// </summary>
     public class Deck
     {
-        private static readonly string[] Suits = { "♥", "♦", "♠", "♣" };
         private readonly List<Card> _cards = new List<Card>();
         private readonly Random _random = new Random();
 
         public Deck(bool shuffle = true)
         {
-            _cards.Add(new Card(0, "♥"));
-            _cards.Add(new Card(0, "♠"));
+            _cards.Add(new Card(0));
+            _cards.Add(new Card(0));
 
             for (int value = 1; value <= 12; value++)
-                foreach (var suit in Suits)
-                    _cards.Add(new Card(value, suit));
+                for (int copy = 0; copy < 4; copy++)
+                    _cards.Add(new Card(value));
 
-            _cards.Add(new Card(13, "♦"));
-            _cards.Add(new Card(13, "♣"));
+            _cards.Add(new Card(13));
+            _cards.Add(new Card(13));
 
             if (shuffle) Shuffle();
         }

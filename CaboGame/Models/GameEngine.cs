@@ -627,29 +627,29 @@ namespace CaboGame.Models
             LastMessage = "Колода пуста — остаток сброса перемешан в новую колоду.";
         }
 
-        /// <summary>Подсказка по текущей фазе (для строки состояния в UI).</summary>
+        /// <summary>Короткая строка состояния по текущей фазе (для центра стола).</summary>
         public string StatusText => Phase switch
         {
             GamePhase.SetupPeek =>
-                $"{Players[SetupPlayer].Name}: подсмотрите до {SetupPeeks} карт — просто кликните по ним ({SetupPeeksDone}/{SetupPeeks})",
+                $"{Players[SetupPlayer].Name}: откройте {SetupPeeks} свои карты ({SetupPeeksDone}/{SetupPeeks})",
             GamePhase.ChooseAction =>
                 (FinalTurn
                     ? "Последний ход после CABO: "
-                    : "Ваш ход: ") + "возьмите карту из колоды, верхнюю карту сброса или позовите CABO.",
+                    : "Ваш ход: ") + "возьмите карту из колоды или сброса — либо позовите CABO.",
             GamePhase.HoldingDrawn =>
-                $"Ваша взятая карта: {DrawnCard!.Display}. Выберите свою карту для замены (клик), набор одинаковых или сбросьте её — кнопкой либо кликом по стопке сброса.",
+                $"Взятая карта: {DrawnCard!.Display}. Замените свою, соберите набор или сбросьте её.",
             GamePhase.MustReplace =>
-                $"Карта {DrawnCard!.Display} из сброса должна заменить одну из ваших карт — выберите её кликом.",
+                $"Карта {DrawnCard!.Display} из сброса заменит одну из ваших — выберите свою.",
             GamePhase.ChooseAbility =>
-                $"Способность: {DiscardTop!.AbilityName}. Использовать?",
-            GamePhase.AbilityPeek => "«Подсмотреть»: кликните по одной из СВОИХ карт.",
+                $"Способность карты {DiscardTop!.Display} — {DiscardTop.AbilityName}. Использовать?",
+            GamePhase.AbilityPeek => "«Подсмотреть»: выберите свою карту.",
             GamePhase.AbilitySpy => PlayerCount == 2
-                ? "«Шпион»: кликните по одной из КАРТ СОПЕРНИКА."
-                : "«Шпион»: кликните по одной из КАРТ ДРУГОГО ИГРОКА.",
-            GamePhase.AbilitySwapFirst => "«Обмен»: сначала выберите одну из СВОИХ карт.",
+                ? "«Шпион»: выберите карту соперника."
+                : "«Шпион»: выберите карту другого игрока.",
+            GamePhase.AbilitySwapFirst => "«Обмен»: выберите свою карту.",
             GamePhase.AbilitySwapSecond => PlayerCount == 2
-                ? "«Обмен»: теперь выберите карту соперника (без подсмотра)."
-                : "«Обмен»: теперь выберите карту другого игрока (без подсмотра).",
+                ? "«Обмен»: теперь выберите карту соперника."
+                : "«Обмен»: теперь выберите карту другого игрока.",
             GamePhase.Revealing => "Смотрите…",
             GamePhase.Waiting => PlayerCount == 2 ? "Ход соперника — ждём…" : "Ход другого игрока — ждём…",
             GamePhase.RoundOver => "Раунд окончен — подведите итоги.",

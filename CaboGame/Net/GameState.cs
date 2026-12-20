@@ -53,7 +53,6 @@ public sealed class GameStateDto
 public sealed class CardDto
 {
     public int V { get; set; }
-    public string S { get; set; } = "";
 
     /// <summary>Кому «известно» содержимое с точки зрения зрителя: все ячейки равны
     /// KnownBy[forSeat] — зрителю видны только его собственные знания.</summary>
@@ -67,7 +66,7 @@ public sealed class CardDto
         bool known = forSeat >= 0 && forSeat < card.KnownBy.Length && card.KnownBy[forSeat];
         var k = new bool[4];
         Array.Fill(k, known);
-        return new CardDto { V = card.Value, S = card.Suit, K = k, Idx = index };
+        return new CardDto { V = card.Value, K = k, Idx = index };
     }
 }
 
