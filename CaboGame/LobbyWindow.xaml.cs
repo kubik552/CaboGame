@@ -1,6 +1,9 @@
 using System.Net;
 using System.Net.Sockets;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using CaboGame.Models;
 using CaboGame.Net;
 
 namespace CaboGame
@@ -19,8 +22,12 @@ namespace CaboGame
 
         /// <summary>Вместимость стола (2–4), выбирается хостом до создания стола.</summary>
         private int _capacity = 4;
-        /// <summary>Места за столом: [0] — хост, дальше гости; "" — свободно (без дыр).</summary>
+        /// <summary>Места за столом: [0] — хост, дальше гости/боты; "" — свободно.</summary>
         private string[] _seats = Array.Empty<string>();
+        /// <summary>Сложность бота на месте (только у хоста): null — место не занято ботом.</summary>
+        private BotDifficulty?[] _botDifficulty = Array.Empty<BotDifficulty?>();
+        /// <summary>У гостя: какие места в составе хоста заняты ботами (из Welcome).</summary>
+        private bool[] _botFlags = Array.Empty<bool>();
         private string _hostName = "Хост";
         /// <summary>Место → соединение гостя (только у хоста).</summary>
         private readonly Dictionary<int, NetConnection> _guests = new();
@@ -28,6 +35,11 @@ namespace CaboGame
         private int _mySeat = -1;
         /// <summary>Имена, пришедшие от хоста (по местам).</summary>
         private string[] _names = Array.Empty<string>();
+
+        // Кисти строк состава (тёмная тема лобби)
+        private static readonly Brush SlotNameBrush = new SolidColorBrush(Color.FromRgb(0xDC, 0xDC, 0xDC));
+        private static readonly Brush SlotMutedBrush = new SolidColorBrush(Color.FromRgb(0x7A, 0x7A, 0x7A));
+        private static readonly Brush SlotSubBrush = new SolidColorBrush(Color.FromRgb(0x9A, 0x9A, 0x9A));
 
         public LobbyWindow()
         {
@@ -78,6 +90,7 @@ namespace CaboGame
             _isHost = true;
             Title = "Cabo — хост: ожидание игроков";
             _seats = new string[_capacity];
+            _botDifficulty = new BotDifficulty?[_capacity];
             _seats[0] = _hostName;
             _host.PlayerJoined += OnGuestJoined;
             _host.PlayerLeft += OnGuestLeft;
@@ -95,7 +108,8 @@ namespace CaboGame
             Dispatcher.BeginInvoke(() =>
             {
                 if (_game != null) return;                 // партия уже идёт
-                if (Occupied >= _capacity)
+                int seat = Array.FindIndex(_seats, s => string.IsNullOrWhiteSpace(s));
+                if (seat < 0)
                 {
                     // Досылаем отказ и рвём соединение (иначе гость висит в ожидании).
                     _ = conn.SendAsync(Packet.Error("Стол полон — за столом уже максимум игроков."))
@@ -103,8 +117,7 @@ namespace CaboGame
                     return;
                 }
 
-                int seat = Occupied;                        // места заняты подряд, без дыр
-                conn.Seat = seat;
+                conn.Seat = seat;                           // первое свободное место
                 _guests[seat] = conn;
                 _seats[seat] = conn.PlayerName;
                 RefreshLobby();
@@ -119,21 +132,35 @@ namespace CaboGame
             {
                 if (_game != null) return;
 
-                var rest = _guests
-                    .Where(kv => !ReferenceEquals(kv.Value, conn))
-                    .OrderBy(kv => kv.Key)
-                    .Select(kv => kv.Value)
-                    .ToList();
+                // Пересобираем состав подряд: хост, затем остальные гости и боты в прежнем порядке.
+                var oldGuests = new Dictionary<int, NetConnection>(_guests);
+                var newGuests = new Dictionary<int, NetConnection>();
+                var newSeats = new string[_capacity];
+                var newBots = new BotDifficulty?[_capacity];
+                newSeats[0] = _seats.Length > 0 ? _seats[0] : _hostName;
+
+                int pos = 1;
+                for (int old = 1; old < _capacity; old++)
+                {
+                    if (oldGuests.TryGetValue(old, out var gc) && !ReferenceEquals(gc, conn))
+                    {
+                        gc.Seat = pos;
+                        newGuests[pos] = gc;
+                        newSeats[pos] = gc.PlayerName;
+                        pos++;
+                    }
+                    else if (old < _botDifficulty.Length && _botDifficulty[old] is BotDifficulty bd)
+                    {
+                        newSeats[pos] = _seats[old];
+                        newBots[pos] = bd;
+                        pos++;
+                    }
+                }
 
                 _guests.Clear();
-                _seats = new string[_capacity];
-                _seats[0] = _hostName;
-                for (int i = 0; i < rest.Count; i++)
-                {
-                    rest[i].Seat = i + 1;
-                    _guests[i + 1] = rest[i];
-                    _seats[i + 1] = rest[i].PlayerName;
-                }
+                foreach (var kv in newGuests) _guests[kv.Key] = kv.Value;
+                _seats = newSeats;
+                _botDifficulty = newBots;
 
                 RefreshLobby();
                 SendSeats();
@@ -143,11 +170,15 @@ namespace CaboGame
         /// <summary>Отправить всем гостям актуальный состав и их места.</summary>
         private void SendSeats()
         {
+            var bots = new bool[_capacity];
+            for (int i = 0; i < _capacity; i++)
+                bots[i] = i < _botDifficulty.Length && _botDifficulty[i] != null;
+
             foreach (var kv in _guests)
             {
                 int seat = kv.Key;
                 _ = kv.Value.SendAsync(Packet.For(PacketKind.Welcome,
-                    new WelcomeMsg { Seat = seat, Names = _seats }));
+                    new WelcomeMsg { Seat = seat, Names = _seats, Bots = bots }));
             }
         }
 
@@ -200,6 +231,7 @@ namespace CaboGame
                     WelcomeMsg? w = packet.Payload<WelcomeMsg>();
                     if (w == null) return;
                     _names = w.Names;
+                    _botFlags = w.Bots ?? Array.Empty<bool>();
                     _mySeat = w.Seat;
                     Dispatcher.BeginInvoke(() =>
                     {
@@ -216,7 +248,8 @@ namespace CaboGame
                     if (names.Length is < 2 or > 4)
                         names = _names.Where(n => !string.IsNullOrWhiteSpace(n)).ToArray();
 
-                    int seat = _mySeat;
+                    // Место в укомплектованном составе прислал хост (свободные места сжаты).
+                    int seat = sg?.Seat ?? -1;
                     if (seat < 0 || seat >= names.Length)
                     {
                         string mine = _mySeat >= 0 && _mySeat < _names.Length ? _names[_mySeat] : "";
@@ -260,19 +293,38 @@ namespace CaboGame
         private async void Start_Click(object sender, RoutedEventArgs e)
         {
             if (!_isHost || _game != null) return;
-            string[] names = _seats.Where(s => !string.IsNullOrWhiteSpace(s)).ToArray();
-            if (names.Length < 2) return;
+
+            // Укомплектовываем состав: только занятые места, подряд (свободные пропускаем).
+            var present = new List<(string Name, BotDifficulty? Bot, NetConnection? Guest)>();
+            for (int i = 0; i < _capacity; i++)
+            {
+                if (string.IsNullOrWhiteSpace(_seats[i])) continue;
+                NetConnection? guest = _guests.TryGetValue(i, out var gc) ? gc : null;
+                BotDifficulty? bot = guest == null && i > 0 ? _botDifficulty[i] : null;
+                present.Add((_seats[i], bot, guest));
+            }
+            if (present.Count < 2) return;
+
+            string[] names = present.Select(p => p.Name).ToArray();
+            BotDifficulty?[] bots = present.Select(p => p.Bot).ToArray();
 
             StartButton.IsEnabled = false;
-            var peers = _guests.OrderBy(kv => kv.Key).Select(kv => kv.Value).ToList();
-            foreach (var conn in peers)
-                await conn.SendAsync(Packet.For(PacketKind.StartGame, new StartGameMsg { Names = names }));
+            var peers = new List<NetConnection>();
+            for (int newSeat = 0; newSeat < present.Count; newSeat++)
+            {
+                var conn = present[newSeat].Guest;
+                if (conn == null) continue;
+                conn.Seat = newSeat;
+                peers.Add(conn);
+                await conn.SendAsync(Packet.For(PacketKind.StartGame,
+                    new StartGameMsg { Names = names, Seat = newSeat }));
+            }
 
             _handedOff = true;
             LobbyTitle.Text = "ПАРТИЯ НАЧИНАЕТСЯ";
             LobbySubtitle.Text = "Стол готов — открывается игровой стол…";
             Application.Current.MainWindow?.Hide();   // главное меню убираем — игрок уходит за стол
-            _game = new GameWindow(peers, names);
+            _game = new GameWindow(peers, names, bots);
             _game.Show();
             Close();
         }
@@ -294,39 +346,213 @@ namespace CaboGame
 
         // ======================= Отрисовка лобби =======================
 
-        /// <summary>Список мест по данным хоста: занято/свободно, своё место помечено.</summary>
+        /// <summary>Список мест по данным хоста: занято/свободно, боты, своё место помечено.</summary>
         private void RefreshLobby()
         {
             CapacityLabel.Text = $"мест за столом: {_capacity}";
-            PlayerList.Text = string.Join("\n", SlotLines(_seats, _isHost ? 0 : -1));
+            BuildHostSlots();
             StartButton.IsEnabled = Occupied >= 2;
             LobbySubtitle.Text = Occupied >= 2
                 ? $"За столом {Occupied} из {_capacity} — можно начинать партию."
-                : "Ожидание игроков — подключитесь по адресу ниже.";
+                : "Ожидание игроков — подключитесь по адресу ниже или добавьте бота.";
         }
 
         /// <summary>Список мест у гостя: пришёл состав по местам от хоста.</summary>
         private void RefreshGuestLobby()
         {
             CapacityLabel.Text = $"мест за столом: {_names.Length}";
-            PlayerList.Text = string.Join("\n", SlotLines(_names, _mySeat));
+            BuildGuestSlots();
         }
 
-        private static IEnumerable<string> SlotLines(string[] seats, int mySeat)
+        // ======================= Слоты и боты (хост) =======================
+
+        /// <summary>Строки мест у хоста: у свободного места — «+» и выбор сложности, у бота — «×» и сложность.</summary>
+        private void BuildHostSlots()
         {
-            for (int i = 0; i < seats.Length; i++)
+            SlotsPanel.Children.Clear();
+
+            for (int i = 0; i < _capacity; i++)
             {
-                string n = seats[i];
-                string slot = $"{i + 1}.";
-                if (string.IsNullOrWhiteSpace(n))
-                    yield return $"{slot}  —  свободно";
-                else if (i == mySeat)
-                    yield return $"{slot}  {n}   (ваше место)";
-                else if (i == 0)
-                    yield return $"{slot}  {n}   (хост)";
+                int seat = i; // копия для лямбд
+                string name = _seats[i];
+                bool free = string.IsNullOrWhiteSpace(name);
+                bool isBot = !free && _botDifficulty[i] != null;
+
+                var row = new StackPanel { Margin = new Thickness(0, i == 0 ? 0 : 5, 0, 0) };
+
+                var line = new Grid();
+                line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                string text = free
+                    ? $"{i + 1}.  —  свободно"
+                    : i == 0
+                        ? $"{i + 1}.  {name}   (хост, вы)"
+                        : isBot
+                            ? $"{i + 1}.  {name}   (бот)"
+                            : $"{i + 1}.  {name}   (гость)";
+
+                line.Children.Add(new TextBlock
+                {
+                    Text = text,
+                    FontSize = 15,
+                    Foreground = free ? SlotMutedBrush : SlotNameBrush,
+                    VerticalAlignment = VerticalAlignment.Center,
+                });
+
+                if (free)
+                {
+                    var combo = MakeDifficultyCombo(BotDifficulty.Medium, null);
+                    var add = new Button
+                    {
+                        Content = "+",
+                        Style = (Style)FindResource("SlotBtn"),
+                        Margin = new Thickness(8, 0, 0, 0),
+                        VerticalAlignment = VerticalAlignment.Center,
+                    };
+                    System.Windows.Automation.AutomationProperties.SetName(add, "добавить бота");
+                    System.Windows.Automation.AutomationProperties.SetHelpText(add, $"место {seat + 1}");
+                    add.Click += (_, _) =>
+                        AddBot(seat, (BotDifficulty)Math.Clamp(combo.SelectedIndex, 0, 2));
+                    Grid.SetColumn(add, 1);
+                    line.Children.Add(add);
+                    row.Children.Add(line);
+                    row.Children.Add(MakeDifficultyRow(combo, $"Сложность бота на месте {seat + 1}"));
+                }
+                else if (isBot)
+                {
+                    var combo = MakeDifficultyCombo(_botDifficulty[i]!.Value,
+                        d => { _botDifficulty[seat] = d; });
+                    var remove = new Button
+                    {
+                        Content = "×",
+                        Style = (Style)FindResource("SlotBtn"),
+                        Margin = new Thickness(8, 0, 0, 0),
+                        VerticalAlignment = VerticalAlignment.Center,
+                    };
+                    System.Windows.Automation.AutomationProperties.SetName(remove, "убрать бота");
+                    System.Windows.Automation.AutomationProperties.SetHelpText(remove, $"место {seat + 1}");
+                    remove.Click += (_, _) => RemoveBot(seat);
+                    Grid.SetColumn(remove, 1);
+                    line.Children.Add(remove);
+                    row.Children.Add(line);
+                    row.Children.Add(MakeDifficultyRow(combo, $"Сложность бота на месте {seat + 1}"));
+                }
                 else
-                    yield return $"{slot}  {n}   (гость)";
+                {
+                    row.Children.Add(line);
+                }
+
+                SlotsPanel.Children.Add(row);
             }
+        }
+
+        private void BuildGuestSlots()
+        {
+            SlotsPanel.Children.Clear();
+
+            for (int i = 0; i < _names.Length; i++)
+            {
+                string name = _names[i];
+                bool free = string.IsNullOrWhiteSpace(name);
+                bool bot = !free && i < _botFlags.Length && _botFlags[i];
+
+                string text = free
+                    ? $"{i + 1}.  —  свободно"
+                    : i == _mySeat
+                        ? $"{i + 1}.  {name}   (ваше место)"
+                        : i == 0
+                            ? $"{i + 1}.  {name}   (хост)"
+                            : bot
+                                ? $"{i + 1}.  {name}   (бот)"
+                                : $"{i + 1}.  {name}   (гость)";
+
+                SlotsPanel.Children.Add(new TextBlock
+                {
+                    Text = text,
+                    FontSize = 15,
+                    Foreground = free ? SlotMutedBrush : SlotNameBrush,
+                    Margin = new Thickness(0, i == 0 ? 0 : 5, 0, 0),
+                });
+            }
+        }
+
+        /// <summary>Выпадающий список сложности бота (тёмный, 3 пункта).</summary>
+        private ComboBox MakeDifficultyCombo(BotDifficulty current, Action<BotDifficulty>? onChanged)
+        {
+            var combo = new ComboBox
+            {
+                Width = 108,
+                Style = (Style)FindResource("DarkCombo"),
+                ItemsSource = BotDifficultyInfo.Display,
+                SelectedIndex = (int)current,
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            System.Windows.Automation.AutomationProperties.SetName(combo, "сложность бота");
+
+            if (onChanged != null)
+            {
+                combo.SelectionChanged += (_, _) =>
+                {
+                    if (combo.SelectedIndex is >= 0 and <= 2)
+                        onChanged((BotDifficulty)combo.SelectedIndex);
+                };
+            }
+            return combo;
+        }
+
+        private static StackPanel MakeDifficultyRow(ComboBox combo, string label)
+        {
+            var panel = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Margin = new Thickness(22, 2, 0, 1),
+            };
+            panel.Children.Add(new TextBlock
+            {
+                Text = "Сложность",
+                FontSize = 12,
+                Foreground = SlotSubBrush,
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(0, 0, 8, 0),
+            });
+            panel.Children.Add(combo);
+            return panel;
+        }
+
+        /// <summary>Хост добавил бота в свободное место (сложность берётся из списка под слотом).</summary>
+        private void AddBot(int seat, BotDifficulty difficulty)
+        {
+            if (!_isHost || _game != null) return;
+            if (seat < 0 || seat >= _capacity || !string.IsNullOrWhiteSpace(_seats[seat])) return;
+
+            _seats[seat] = NextBotName();
+            _botDifficulty[seat] = difficulty;
+            RefreshLobby();
+            SendSeats();
+        }
+
+        /// <summary>Хост убрал бота — место снова свободно.</summary>
+        private void RemoveBot(int seat)
+        {
+            if (!_isHost || _game != null) return;
+            if (seat <= 0 || seat >= _capacity || _botDifficulty[seat] == null) return;
+
+            _seats[seat] = string.Empty;
+            _botDifficulty[seat] = null;
+            RefreshLobby();
+            SendSeats();
+        }
+
+        private string NextBotName()
+        {
+            for (int k = 1; k <= 4; k++)
+            {
+                string candidate = $"Бот {k}";
+                if (!_seats.Any(s => string.Equals(s, candidate, StringComparison.OrdinalIgnoreCase)))
+                    return candidate;
+            }
+            return "Бот";
         }
 
         private void ShowLobby()

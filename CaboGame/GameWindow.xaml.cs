@@ -46,6 +46,14 @@ namespace CaboGame
         /// <summary>Стол получен от хоста (до этого клики не отправляются).</summary>
         private bool _stateArrived;
 
+        // ======== Боты (только на хосте) ========
+        /// <summary>Сложность бота по месту; null — живой игрок или пустое место.</summary>
+        private readonly BotDifficulty?[] _botDifficulty = Array.Empty<BotDifficulty?>();
+        /// <summary>Таймер следующего шага бота — боты ходят с заметной паузой.</summary>
+        private DispatcherTimer? _botTimer;
+        /// <summary>Пауза перед шагом бота, мс.</summary>
+        private const int BotStepDelayMs = 700;
+
         // ======== Ряды игроков (создаются кодом по числу мест) ========
         private sealed class SeatPanel
         {
@@ -98,10 +106,14 @@ namespace CaboGame
         }
 
         /// <summary>Хост: авторитетный движок и все соединения гостей (места уже присвоены).</summary>
-        public GameWindow(IReadOnlyList<NetConnection> peers, string[] names)
+        public GameWindow(IReadOnlyList<NetConnection> peers, string[] names, BotDifficulty?[]? bots = null)
         {
             InitializeComponent();
             _localSeat = 0;
+            _botDifficulty = new BotDifficulty?[names.Length];
+            if (bots != null)
+                for (int i = 0; i < bots.Length && i < _botDifficulty.Length; i++)
+                    _botDifficulty[i] = bots[i];
             _real = new GameEngine(names);
             _engine = new GameEngine(names);
             _engine.ImportState(_real.Export(0));
@@ -277,6 +289,8 @@ namespace CaboGame
             Application.Current.MainWindow?.Activate();
 
             _revealTimer?.Stop();
+            _botTimer?.Stop();
+            _botTimer = null;
             if (_netLeaving) return;
             _netLeaving = true;
 
@@ -551,6 +565,66 @@ namespace CaboGame
             }
 
             SyncRevealOverlay();
+            ScheduleBot();
+        }
+
+        // ======================= Боты (только хост) =======================
+
+        /// <summary>Если сейчас ходит бот — запланировать его шаг с небольшой паузой.</summary>
+        private void ScheduleBot()
+        {
+            if (_real == null || _netLeaving || _botTimer != null) return;
+            if (_real.Phase is GamePhase.RoundOver or GamePhase.GameOver or GamePhase.Waiting) return;
+
+            int seat = _real.InControlIndex;
+            if (seat < 0 || seat >= _botDifficulty.Length || _botDifficulty[seat] == null) return;
+
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(BotStepDelayMs) };
+            timer.Tick += (_, _) =>
+            {
+                timer.Stop();
+                if (ReferenceEquals(_botTimer, timer)) _botTimer = null;
+                RunBotStep();
+            };
+            _botTimer = timer;
+            timer.Start();
+        }
+
+        /// <summary>Один шаг бота: выбрать действие, применить к авторитетному движку и разослать стол.</summary>
+        private void RunBotStep()
+        {
+            if (_real == null || _netLeaving) return;
+            if (_real.Phase is GamePhase.RoundOver or GamePhase.GameOver or GamePhase.Waiting) return;
+
+            int seat = _real.InControlIndex;
+            if (seat < 0 || seat >= _botDifficulty.Length || _botDifficulty[seat] is not BotDifficulty difficulty) return;
+
+            PlayerAction? action = BotPlayer.Choose(_real, seat, difficulty);
+            if (action == null) return;
+
+            try
+            {
+                _real.Apply(action, seat);
+                _uiMessage = string.Empty;
+            }
+            catch (InvalidOperationException)
+            {
+                // Страховка: если выбранное действие не прошло — простое допустимое, чтобы партия не встала.
+                _uiMessage = string.Empty;
+                ApplyBotFallback(seat);
+            }
+
+            PushState();
+            Render();
+        }
+
+        private void ApplyBotFallback(int seat)
+        {
+            if (_real == null) return;
+            PlayerAction? safe = BotPlayer.Fallback(_real, seat);
+            if (safe == null) return;
+            try { _real.Apply(safe, seat); }
+            catch (InvalidOperationException) { /* ход уже сменился */ }
         }
 
         /// <summary>Показ карты: фаза Revealing пришла в состоянии — открыть её на таймере.</summary>

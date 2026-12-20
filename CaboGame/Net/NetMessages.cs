@@ -83,8 +83,11 @@ public sealed class WelcomeMsg
     /// <summary>Номер места подключившегося игрока (0 — хост, 1 — гость).</summary>
     public int Seat { get; set; }
 
-    /// <summary>Имена игроков по местам.</summary>
+    /// <summary>Имена игроков по местам (пустая строка — свободное место).</summary>
     public string[] Names { get; set; } = Array.Empty<string>();
+
+    /// <summary>Какое место занято ботом (индекс = место в Names). Пустой массив — данных нет.</summary>
+    public bool[] Bots { get; set; } = Array.Empty<bool>();
 }
 
 /// <summary>Хост → клиент: состояние партии. State — сериализованный стол.</summary>
@@ -99,8 +102,11 @@ public sealed class StateMsg
 /// <summary>Хост → гость: партия началась, состав игроков по местам.</summary>
 public sealed class StartGameMsg
 {
-    /// <summary>Имена игроков по местам: [0] — хост, [1] — гость.</summary>
+    /// <summary>Имена игроков по местам (сжатый состав, без свободных мест).</summary>
     public string[] Names { get; set; } = Array.Empty<string>();
+
+    /// <summary>Место адресата в укомплектованном составе; -1 — определить по имени.</summary>
+    public int Seat { get; set; } = -1;
 }
 
 /// <summary>Клиент → хост: действие игрока (D — сериализованный объект действия).</summary>

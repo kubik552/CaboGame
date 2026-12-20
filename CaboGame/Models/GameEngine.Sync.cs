@@ -28,7 +28,9 @@ namespace CaboGame.Models
             {
                 ForSeat = forSeat,
                 Round = RoundNumber,
-                Current = Current,
+                // Замаскированному зрителю показываем, чей сейчас контроль (в стартовом просмотре
+                // это SetupPlayer, а не Current) — иначе бейдж и шапка называют не того игрока.
+                Current = masked ? InControlIndex : Current,
                 StartingPlayer = StartingPlayer,
                 SetupPlayer = SetupPlayer,
                 SetupPeeksDone = SetupPeeksDone,
