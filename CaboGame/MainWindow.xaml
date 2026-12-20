@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Cabo" Height="500" Width="760" WindowStartupLocation="CenterScreen"
-        UseLayoutRounding="True" SnapsToDevicePixels="True">
+        Icon="Assets/app.ico" UseLayoutRounding="True" SnapsToDevicePixels="True">
     <Window.Background>
         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
             <GradientStop Color="#181818" Offset="0"/>
@@ -47,6 +47,39 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <!-- Главная кнопка меню (светлая): сама чуть темнее, при наведении - светлее -->
+        <Style x:Key="MenuBtnPrimary" TargetType="Button" BasedOn="{StaticResource MenuBtn}">
+            <Setter Property="Background" Value="#BDBDBD"/>
+            <Setter Property="Foreground" Value="#101010"/>
+            <Setter Property="BorderBrush" Value="#9A9A9A"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}"
+                                RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <ScaleTransform ScaleX="1" ScaleY="1"/>
+                            </Border.RenderTransform>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#F2F2F2"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#FFFFFF"/>
+                                <Setter TargetName="Bd" Property="RenderTransform">
+                                    <Setter.Value><ScaleTransform ScaleX="1.04" ScaleY="1.04"/></Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
 
     <Grid>
@@ -59,8 +92,7 @@
                     HorizontalAlignment="Center" Margin="0,0,0,26"/>
 
             <Button x:Name="PlayButton" Content="Играть по локальной сети"
-                    Background="#DCDCDC" Foreground="#101010" BorderBrush="#9A9A9A"
-                    Style="{StaticResource MenuBtn}" Click="Network_Click"/>
+                    Style="{StaticResource MenuBtnPrimary}" Click="Network_Click"/>
 
             <Button Content="Правила игры"
                     Background="#1E1E1E" Foreground="#CFCFCF" BorderBrush="#3D3D3D"

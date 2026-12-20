@@ -15,14 +15,14 @@ public sealed class GameStateDto
     public int SetupPlayer { get; set; }
     public int SetupPeeksDone { get; set; }
 
-    /// <summary>Имя GamePhase; для не-своей фазы — «Waiting» (ход соперника).</summary>
+    /// <summary>Имя GamePhase; для не-своей фазы - «Waiting» (ход соперника).</summary>
     public string Phase { get; set; } = "";
 
     public bool FinalTurn { get; set; }
     public bool SelectingSet { get; set; }
     public bool MatchFailed { get; set; }
 
-    /// <summary>Кто позвал CABO; -1 — ещё никто.</summary>
+    /// <summary>Кто позвал CABO; -1 - ещё никто.</summary>
     public int CaboCaller { get; set; } = -1;
 
     public int ControlStamp { get; set; }
@@ -32,18 +32,18 @@ public sealed class GameStateDto
 
     public int DrawPileCount { get; set; }
 
-    /// <summary>Вся стопка сброса (карты на столе открыты — это публичная информация).</summary>
+    /// <summary>Вся стопка сброса (карты на столе открыты - это публичная информация).</summary>
     public CardDto[] Discard { get; set; } = Array.Empty<CardDto>();
 
-    /// <summary>Взятая карта — только если зрителю сейчас «за пультом», иначе null.</summary>
+    /// <summary>Взятая карта - только если зрителю сейчас «за пультом», иначе null.</summary>
     public CardDto? Drawn { get; set; }
 
-    /// <summary>Карта способности Peek/Spy — только для «за пультом».</summary>
+    /// <summary>Карта способности Peek/Spy - только для «за пультом».</summary>
     public CardDto? Reveal { get; set; }
 
     public PlayerStateDto[] Players { get; set; } = Array.Empty<PlayerStateDto>();
 
-    /// <summary>Выбранные карты набора — индексы в руке текущего игрока.</summary>
+    /// <summary>Выбранные карты набора - индексы в руке текущего игрока.</summary>
     public int[] MatchSelection { get; set; } = Array.Empty<int>();
 
     public RoundResultDto? Result { get; set; }
@@ -55,10 +55,10 @@ public sealed class CardDto
     public int V { get; set; }
 
     /// <summary>Кому «известно» содержимое с точки зрения зрителя: все ячейки равны
-    /// KnownBy[forSeat] — зрителю видны только его собственные знания.</summary>
+    /// KnownBy[forSeat] - зрителю видны только его собственные знания.</summary>
     public bool[] K { get; set; } = new bool[4];
 
-    /// <summary>Позиция карты в руке игрока — идентификатор для действий по индексу.</summary>
+    /// <summary>Позиция карты в руке игрока - идентификатор для действий по индексу.</summary>
     public int Idx { get; set; } = -1;
 
     public static CardDto From(CaboGame.Models.Card card, int forSeat, int index = -1)
@@ -93,8 +93,8 @@ public sealed class RoundResultDto
 
 /// <summary>
 /// Действие игрока в каноническом виде: хост применяет его к авторитетному движку.
-/// I — индекс карты (для spy/swapSecond — в руке выбранного соперника, иначе в своей).
-/// T — место выбранного соперника (для spy/swapSecond; -1 — не задано).
+/// I - индекс карты (для spy/swapSecond - в руке выбранного соперника, иначе в своей).
+/// T - место выбранного соперника (для spy/swapSecond; -1 - не задано).
 /// </summary>
 public sealed class PlayerAction
 {
@@ -108,6 +108,7 @@ public sealed class PlayerAction
         public const string Replace = "replace";
         public const string SetToggle = "setToggle";
         public const string SetMatch = "setMatch";
+        public const string SetSingle = "setSingle";
         public const string SetConfirm = "setConfirm";
         public const string Ability = "ability";
         public const string Peek = "peek";
@@ -124,6 +125,6 @@ public sealed class PlayerAction
     public int I { get; set; } = -1;
     public bool F { get; set; }
 
-    /// <summary>Место соперника-владельца карты (spy/swapSecond); -1 — сосед по кругу.</summary>
+    /// <summary>Место соперника-владельца карты (spy/swapSecond); -1 - сосед по кругу.</summary>
     public int T { get; set; } = -1;
 }

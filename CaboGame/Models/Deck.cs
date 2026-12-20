@@ -6,7 +6,7 @@ namespace CaboGame.Models
 {
     /// <summary>
     /// Колода Cabo: 52 карты.
-    /// 0 — две карты, 1–12 — по четыре, 13 — две карты.
+    /// 0 - две карты, 1-12 - по четыре, 13 - две карты.
     /// </summary>
     public class Deck
     {
@@ -28,7 +28,7 @@ namespace CaboGame.Models
             if (shuffle) Shuffle();
         }
 
-        /// <summary>Перемешать Фишера–Йетса.</summary>
+        /// <summary>Перемешать Фишера-Йетса.</summary>
         public void Shuffle()
         {
             for (int i = _cards.Count - 1; i > 0; i--)

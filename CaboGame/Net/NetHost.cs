@@ -5,7 +5,7 @@ namespace CaboGame.Net;
 
 /// <summary>
 /// Сторона хоста: слушает порт, принимает подключения, ведёт список игроков.
-/// Партию и правила хост ведёт сам — здесь только соединения.
+/// Партию и правила хост ведёт сам - здесь только соединения.
 /// </summary>
 public sealed class NetHost : IDisposable
 {
@@ -70,7 +70,7 @@ public sealed class NetHost : IDisposable
             if (hello == null || hello.Version != Packet.ProtocolVersion)
             {
                 // Сначала дослать отказ, и только потом рвать соединение (иначе пакет теряется).
-                _ = conn.SendAsync(Packet.Error("Версия протокола не совпадает — обновите клиента."))
+                _ = conn.SendAsync(Packet.Error("Версия протокола не совпадает - обновите клиента."))
                        .ContinueWith(_ => conn.Close());
                 return;
             }

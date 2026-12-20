@@ -5,7 +5,7 @@ namespace CaboGame.Net;
 
 /// <summary>
 /// Двустороннее TCP-соединение: отправка конвертов с префиксом длины
-/// и фоновый цикл приёма. Не знает ничего о правилах игры — только байты.
+/// и фоновый цикл приёма. Не знает ничего о правилах игры - только байты.
 /// </summary>
 public sealed class NetConnection : IDisposable
 {
@@ -25,8 +25,8 @@ public sealed class NetConnection : IDisposable
 
     public bool IsClosed => _closed != 0;
 
-    /// <summary>Пришёл пакет (вызывается из фонового потока — мarshal в UI самому).
-    /// Цикл приёма стартует только при первой подписке — пакеты, пришедшие раньше,
+    /// <summary>Пришёл пакет (вызывается из фонового потока - мarshal в UI самому).
+    /// Цикл приёма стартует только при первой подписке - пакеты, пришедшие раньше,
     /// не теряются (сокет ещё не читается).</summary>
     public event Action<Packet>? PacketReceived
     {
@@ -34,7 +34,7 @@ public sealed class NetConnection : IDisposable
         remove { _packetReceived -= value; }
     }
 
-    /// <summary>Соединение закрылось (обрыв или выход). Если уже закрыто — сработает сразу.</summary>
+    /// <summary>Соединение закрылось (обрыв или выход). Если уже закрыто - сработает сразу.</summary>
     public event Action<NetConnection>? Closed
     {
         add { _closedHandlers += value; if (IsClosed) value?.Invoke(this); }
@@ -94,7 +94,7 @@ public sealed class NetConnection : IDisposable
         }
         catch
         {
-            // Обрыв связи — нормальный исход, обработается ниже.
+            // Обрыв связи - нормальный исход, обработается ниже.
         }
         finally
         {
@@ -143,7 +143,7 @@ public static class NetFrame
         };
     }
 
-    /// <summary>Ровно count байт из потока; null — конец потока или обрыв.</summary>
+    /// <summary>Ровно count байт из потока; null - конец потока или обрыв.</summary>
     private static async Task<byte[]?> ReadExactAsync(Stream stream, int count)
     {
         var buffer = new byte[count];

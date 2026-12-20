@@ -7,7 +7,7 @@ namespace CaboGame.Models
 {
     /// <summary>
     /// ИИ для мест, занятых ботами. Работает только на хосте и возвращает обычное действие
-    /// игрока (PlayerAction), которое хост применяет через GameEngine.Apply — так же,
+    /// игрока (PlayerAction), которое хост применяет через GameEngine.Apply - так же,
     /// как действие живого гостя.
     /// Бот не жульничает: смотрит только на свои подсмотренные карты (KnownBy[seat]),
     /// открытый сброс и карты, которые сам открывал способностью.
@@ -16,7 +16,7 @@ namespace CaboGame.Models
     {
         private static readonly Random Rng = new();
 
-        /// <summary>Сколько карт каждого значения в колоде (0 — 2, 1–12 — по 4, 13 — 2).</summary>
+        /// <summary>Сколько карт каждого значения в колоде (0 - 2, 1-12 - по 4, 13 - 2).</summary>
         private static readonly int[] DeckCounts = BuildDeckCounts();
 
         private static int[] BuildDeckCounts()
@@ -28,7 +28,7 @@ namespace CaboGame.Models
             return counts;
         }
 
-        /// <summary>Действие бота в текущей фазе. null — ходить не нужно или нельзя.</summary>
+        /// <summary>Действие бота в текущей фазе. null - ходить не нужно или нельзя.</summary>
         public static PlayerAction? Choose(GameEngine e, int seat, BotDifficulty diff)
         {
             if (seat < 0 || seat >= e.PlayerCount) return null;
@@ -89,7 +89,7 @@ namespace CaboGame.Models
             int players = e.PlayerCount;
             double sum = HandEstimate(e, seat, diff);
 
-            // CABO: порог зависит от числа соперников — чем их больше, тем ниже шанс, что рука лучшая.
+            // CABO: порог зависит от числа соперников - чем их больше, тем ниже шанс, что рука лучшая.
             if (e.CaboCaller == null)
             {
                 double threshold = diff switch
@@ -104,7 +104,7 @@ namespace CaboGame.Models
                 if (call) return Make(PlayerAction.Kinds.Cabo);
             }
 
-            // Верхняя карта сброса открыта — берём, только если она улучшает руку.
+            // Верхняя карта сброса открыта - берём, только если она улучшает руку.
             var top = e.DiscardTop;
             if (top != null)
             {
@@ -184,7 +184,7 @@ namespace CaboGame.Models
         private static PlayerAction Make(string kind, int index = -1, bool flag = false, int target = -1) =>
             new PlayerAction { K = kind, I = index, F = flag, T = target };
 
-        /// <summary>Средняя стоимость неизвестной карты: для «Сложно» — по остатку колоды.</summary>
+        /// <summary>Средняя стоимость неизвестной карты: для «Сложно» - по остатку колоды.</summary>
         private static double UnknownAverage(GameEngine e, int seat)
         {
             var seen = new int[14];
@@ -217,7 +217,7 @@ namespace CaboGame.Models
         private static double WorstOwnValue(GameEngine e, int seat, BotDifficulty diff) =>
             e.Players[seat].Hand.Count == 0 ? 0 : e.Players[seat].Hand.Max(c => Estimate(c, e, seat, diff));
 
-        /// <summary>Индекс самой «тяжёлой» своей карты (при равенстве — неизвестной).</summary>
+        /// <summary>Индекс самой «тяжёлой» своей карты (при равенстве - неизвестной).</summary>
         private static int WorstOwnIndex(GameEngine e, int seat, BotDifficulty diff)
         {
             var hand = e.Players[seat].Hand;

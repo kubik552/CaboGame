@@ -1,8 +1,8 @@
 <Window x:Class="CaboGame.LobbyWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Cabo — сетевая игра" Height="700" Width="740"
-        WindowStartupLocation="CenterScreen"
+        Title="Cabo - сетевая игра" Height="700" Width="740"
+        WindowStartupLocation="CenterScreen" Icon="Assets/app.ico"
         UseLayoutRounding="True" SnapsToDevicePixels="True"
         Closing="Window_Closing">
     <Window.Background>
@@ -308,11 +308,11 @@
             <TextBlock x:Name="AddressHint" Text="" FontSize="12" Foreground="#6E6E6E"
                        Margin="0,0,0,22" TextWrapping="Wrap"/>
 
-            <Button x:Name="HostButton" Content="Создать стол  (я — хост)" Width="440" Height="50"
+            <Button x:Name="HostButton" Content="Создать стол  (я - хост)" Width="440" Height="50"
                     FontSize="16" Background="#DCDCDC" Foreground="#101010" BorderBrush="#9A9A9A"
                     FontWeight="SemiBold" Cursor="Hand" Click="Host_Click" Margin="0,5"/>
 
-            <Button x:Name="JoinButton" Content="Подключиться  (я — гость)" Width="440" Height="50"
+            <Button x:Name="JoinButton" Content="Подключиться  (я - гость)" Width="440" Height="50"
                     FontSize="16" Style="{StaticResource LobbyBtn}" Click="Join_Click" Margin="0,5"/>
 
             <Button Content="Назад в меню" Width="440" Height="44" FontSize="15"

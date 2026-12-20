@@ -18,9 +18,9 @@ namespace CaboGame.Models
             bool showAsIs = Phase is GamePhase.RoundOver or GamePhase.GameOver;
             bool masked = !viewerControls && !showAsIs;
 
-            // Статус и сообщение — от реальной фазы; зрителю «не за пультом» они не показывают чужих тайн.
+            // Статус и сообщение - от реальной фазы; зрителю «не за пультом» они не показывают чужих тайн.
             string status = masked
-                ? (PlayerCount == 2 ? "Ход соперника — ждём…" : "Ход другого игрока — ждём…")
+                ? (PlayerCount == 2 ? "Ход соперника - ждём…" : "Ход другого игрока - ждём…")
                 : StatusText;
             string message = (viewerControls || showAsIs || MatchFailed) ? LastMessage : string.Empty;
 
@@ -29,7 +29,7 @@ namespace CaboGame.Models
                 ForSeat = forSeat,
                 Round = RoundNumber,
                 // Замаскированному зрителю показываем, чей сейчас контроль (в стартовом просмотре
-                // это SetupPlayer, а не Current) — иначе бейдж и шапка называют не того игрока.
+                // это SetupPlayer, а не Current) - иначе бейдж и шапка называют не того игрока.
                 Current = masked ? InControlIndex : Current,
                 StartingPlayer = StartingPlayer,
                 SetupPlayer = SetupPlayer,
@@ -44,7 +44,7 @@ namespace CaboGame.Models
                 StatusText = status,
                 DrawPileCount = _deck.Count,
                 Discard = _discard.Select(c => CardDto.From(c, forSeat)).ToArray(),
-                // Чужие тайны: взятая и показываемая карта — только «за пультом» зрителю.
+                // Чужие тайны: взятая и показываемая карта - только «за пультом» зрителю.
                 Drawn = viewerControls && DrawnCard != null ? CardDto.From(DrawnCard, forSeat) : null,
                 Reveal = viewerControls && RevealCard != null ? CardDto.From(RevealCard, forSeat) : null,
                 Players = Players.Select(p => ExportPlayer(p, forSeat)).ToArray(),
@@ -75,7 +75,7 @@ namespace CaboGame.Models
 
         /// <summary>
         /// Принять снимок состояния (сторона гостя: теневой движок для рендера).
-        /// Игровая логика по этому движку не выполняется — только отображение.
+        /// Игровая логика по этому движку не выполняется - только отображение.
         /// </summary>
         public void ImportState(GameStateDto s)
         {
@@ -145,7 +145,7 @@ namespace CaboGame.Models
 
         /// <summary>
         /// Применить действие игрока с местом seat к авторитетной движку.
-        /// Неверная фаза, чужой ход или индекс — InvalidOperationException (текст для игрока).
+        /// Неверная фаза, чужой ход или индекс - InvalidOperationException (текст для игрока).
         /// </summary>
         public void Apply(PlayerAction a, int seat)
         {
@@ -153,7 +153,7 @@ namespace CaboGame.Models
 
             switch (a.K)
             {
-                // Начать заново может любой участник стола — очередь хода тут ни при чём.
+                // Начать заново может любой участник стола - очередь хода тут ни при чём.
                 case PlayerAction.Kinds.NextRound:
                 case PlayerAction.Kinds.NewGame:
                     break;
@@ -172,6 +172,7 @@ namespace CaboGame.Models
                 case PlayerAction.Kinds.DiscardDrawn: DiscardDrawnCard(); break;
                 case PlayerAction.Kinds.Replace: ReplaceWithOwnCard(HandCard(seat, a.I)); break;
                 case PlayerAction.Kinds.SetToggle: ClearMatchSelection(); break;
+                case PlayerAction.Kinds.SetSingle: SelectSingleMatchCard(HandCard(seat, a.I)); break;
                 case PlayerAction.Kinds.SetMatch: ToggleMatchCard(HandCard(seat, a.I)); break;
                 case PlayerAction.Kinds.SetConfirm: ConfirmSetExchange(); break;
                 case PlayerAction.Kinds.Ability: ResolveAbilityChoice(a.F); break;

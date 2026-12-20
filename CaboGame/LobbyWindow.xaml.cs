@@ -9,8 +9,8 @@ using CaboGame.Net;
 namespace CaboGame
 {
     /// <summary>
-    /// Лобби сетевой игры на 2–4 игрока: выбор вместимости (хост), подключение гостей,
-    /// список занятых мест, запуск партии. Транспорт — CaboGame.Net (TCP, протокол с версией).
+    /// Лобби сетевой игры на 2-4 игрока: выбор вместимости (хост), подключение гостей,
+    /// список занятых мест, запуск партии. Транспорт - CaboGame.Net (TCP, протокол с версией).
     /// </summary>
     public partial class LobbyWindow : Window
     {
@@ -20,11 +20,11 @@ namespace CaboGame
         private bool _handedOff;
         private GameWindow? _game;
 
-        /// <summary>Вместимость стола (2–4), выбирается хостом до создания стола.</summary>
+        /// <summary>Вместимость стола (2-4), выбирается хостом до создания стола.</summary>
         private int _capacity = 4;
-        /// <summary>Места за столом: [0] — хост, дальше гости/боты; "" — свободно.</summary>
+        /// <summary>Места за столом: [0] - хост, дальше гости/боты; "" - свободно.</summary>
         private string[] _seats = Array.Empty<string>();
-        /// <summary>Сложность бота на месте (только у хоста): null — место не занято ботом.</summary>
+        /// <summary>Сложность бота на месте (только у хоста): null - место не занято ботом.</summary>
         private BotDifficulty?[] _botDifficulty = Array.Empty<BotDifficulty?>();
         /// <summary>У гостя: какие места в составе хоста заняты ботами (из Welcome).</summary>
         private bool[] _botFlags = Array.Empty<bool>();
@@ -54,7 +54,7 @@ namespace CaboGame
         {
             if (sender is not FrameworkElement el) return;
 
-            // Пока стол не создан, число мест можно менять; после — выбор уже не важен.
+            // Пока стол не создан, число мест можно менять; после - выбор уже не важен.
             switch (el.Name)
             {
                 case "Cap2": _capacity = 2; break;
@@ -88,7 +88,7 @@ namespace CaboGame
             }
 
             _isHost = true;
-            Title = "Cabo — хост: ожидание игроков";
+            Title = "Cabo - хост: ожидание игроков";
             _seats = new string[_capacity];
             _botDifficulty = new BotDifficulty?[_capacity];
             _seats[0] = _hostName;
@@ -112,7 +112,7 @@ namespace CaboGame
                 if (seat < 0)
                 {
                     // Досылаем отказ и рвём соединение (иначе гость висит в ожидании).
-                    _ = conn.SendAsync(Packet.Error("Стол полон — за столом уже максимум игроков."))
+                    _ = conn.SendAsync(Packet.Error("Стол полон - за столом уже максимум игроков."))
                            .ContinueWith(_ => conn.Close());
                     return;
                 }
@@ -125,7 +125,7 @@ namespace CaboGame
             });
         }
 
-        /// <summary>Игрок отключился — освобождаем место и пересобираем состав.</summary>
+        /// <summary>Игрок отключился - освобождаем место и пересобираем состав.</summary>
         private void OnGuestLeft(NetConnection conn)
         {
             Dispatcher.BeginInvoke(() =>
@@ -211,7 +211,7 @@ namespace CaboGame
             }
 
             _isHost = false;
-            Title = "Cabo — гость: подключение";
+            Title = "Cabo - гость: подключение";
             _toHost.PacketReceived += OnPacketFromHost;
             _toHost.Closed += OnLinkClosed;
             await _toHost.SendAsync(Packet.For(PacketKind.Hello, new HelloMsg { Name = name }));
@@ -260,7 +260,7 @@ namespace CaboGame
                     {
                         if (_game != null) return;
                         LobbyTitle.Text = "ПАРТИЯ НАЧИНАЕТСЯ";
-                        LobbySubtitle.Text = "Стол готов — открывается игровой стол…";
+                        LobbySubtitle.Text = "Стол готов - открывается игровой стол…";
                         OpenGuestGame(names, seat);
                     });
                     break;
@@ -322,8 +322,8 @@ namespace CaboGame
 
             _handedOff = true;
             LobbyTitle.Text = "ПАРТИЯ НАЧИНАЕТСЯ";
-            LobbySubtitle.Text = "Стол готов — открывается игровой стол…";
-            Application.Current.MainWindow?.Hide();   // главное меню убираем — игрок уходит за стол
+            LobbySubtitle.Text = "Стол готов - открывается игровой стол…";
+            Application.Current.MainWindow?.Hide();   // главное меню убираем - игрок уходит за стол
             _game = new GameWindow(peers, names, bots);
             _game.Show();
             Close();
@@ -334,7 +334,7 @@ namespace CaboGame
         {
             if (_game != null || _toHost == null) return;
             _handedOff = true;
-            Application.Current.MainWindow?.Hide();   // главное меню убираем — игрок уходит за стол
+            Application.Current.MainWindow?.Hide();   // главное меню убираем - игрок уходит за стол
             _game = new GameWindow(_toHost, names, localSeat);
             _game.Show();
 
@@ -353,8 +353,8 @@ namespace CaboGame
             BuildHostSlots();
             StartButton.IsEnabled = Occupied >= 2;
             LobbySubtitle.Text = Occupied >= 2
-                ? $"За столом {Occupied} из {_capacity} — можно начинать партию."
-                : "Ожидание игроков — подключитесь по адресу ниже или добавьте бота.";
+                ? $"За столом {Occupied} из {_capacity} - можно начинать партию."
+                : "Ожидание игроков - подключитесь по адресу ниже или добавьте бота.";
         }
 
         /// <summary>Список мест у гостя: пришёл состав по местам от хоста.</summary>
@@ -366,7 +366,7 @@ namespace CaboGame
 
         // ======================= Слоты и боты (хост) =======================
 
-        /// <summary>Строки мест у хоста: у свободного места — «+» и выбор сложности, у бота — «×» и сложность.</summary>
+        /// <summary>Строки мест у хоста: у свободного места - «+» и выбор сложности, у бота - «×» и сложность.</summary>
         private void BuildHostSlots()
         {
             SlotsPanel.Children.Clear();
@@ -385,7 +385,7 @@ namespace CaboGame
                 line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
                 string text = free
-                    ? $"{i + 1}.  —  свободно"
+                    ? $"{i + 1}.  -  свободно"
                     : i == 0
                         ? $"{i + 1}.  {name}   (хост, вы)"
                         : isBot
@@ -458,7 +458,7 @@ namespace CaboGame
                 bool bot = !free && i < _botFlags.Length && _botFlags[i];
 
                 string text = free
-                    ? $"{i + 1}.  —  свободно"
+                    ? $"{i + 1}.  -  свободно"
                     : i == _mySeat
                         ? $"{i + 1}.  {name}   (ваше место)"
                         : i == 0
@@ -532,7 +532,7 @@ namespace CaboGame
             SendSeats();
         }
 
-        /// <summary>Хост убрал бота — место снова свободно.</summary>
+        /// <summary>Хост убрал бота - место снова свободно.</summary>
         private void RemoveBot(int seat)
         {
             if (!_isHost || _game != null) return;
@@ -559,7 +559,7 @@ namespace CaboGame
         {
             RoleView.Visibility = Visibility.Collapsed;
             LobbyView.Visibility = Visibility.Visible;
-            // Стартовать партию может только хост — гостю кнопка не показывается.
+            // Стартовать партию может только хост - гостю кнопка не показывается.
             StartButton.Visibility = _isHost ? Visibility.Visible : Visibility.Collapsed;
         }
 
@@ -611,7 +611,7 @@ namespace CaboGame
         {
             if (_handedOff)
             {
-                // Соединения принадлежат игровому окну — здесь только новые подключения.
+                // Соединения принадлежат игровому окну - здесь только новые подключения.
                 _host?.StopListening();
                 return;
             }

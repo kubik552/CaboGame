@@ -14,7 +14,7 @@ using CaboGame.Net;
 namespace CaboGame
 {
     /// <summary>
-    /// Игровой стол сетевой партии на 2–4 игрока.
+    /// Игровой стол сетевой партии на 2-4 игрока.
     /// Гость держит одно соединение с хостом; хост ведёт авторитетный движок
     /// и рассылает каждому игроку состояние, замаскированное под его место.
     /// </summary>
@@ -24,32 +24,32 @@ namespace CaboGame
         private string _uiMessage = string.Empty;
         private bool _showKnown = true;
         private bool _noticeActive;
-        private bool _terminalNotice;   // финальное уведомление (уход/обрыв) — его нельзя перетирать
+        private bool _terminalNotice;   // финальное уведомление (уход/обрыв) - его нельзя перетирать
         private bool _discardHovered;
         private bool _deckHovered;
         private DispatcherTimer? _revealTimer;
 
         // ======== Сетевая партия ========
-        /// <summary>Связь гостя с хостом (null — мы хост).</summary>
+        /// <summary>Связь гостя с хостом (null - мы хост).</summary>
         private readonly NetConnection? _link;
         /// <summary>Авторитетный движок (только у хоста; у гостя null).</summary>
         private readonly GameEngine? _real;
-        /// <summary>Место игрока за этим экраном (0 — хост, 1..3 — гости).</summary>
+        /// <summary>Место игрока за этим экраном (0 - хост, 1..3 - гости).</summary>
         private readonly int _localSeat;
         /// <summary>У хоста: место → соединение гостя.</summary>
         private readonly Dictionary<int, NetConnection> _peers = new();
         private bool _netLeaving;
         /// <summary>Последнее отправленное/применённое действие (для подписи показа карты).</summary>
         private string _lastKind = string.Empty;
-        /// <summary>Уведомление «обмен не уже» показано — чтобы не показывать повторно.</summary>
+        /// <summary>Уведомление «обмен не уже» показано - чтобы не показывать повторно.</summary>
         private bool _matchNoticeShown;
         /// <summary>Стол получен от хоста (до этого клики не отправляются).</summary>
         private bool _stateArrived;
 
         // ======== Боты (только на хосте) ========
-        /// <summary>Сложность бота по месту; null — живой игрок или пустое место.</summary>
+        /// <summary>Сложность бота по месту; null - живой игрок или пустое место.</summary>
         private readonly BotDifficulty?[] _botDifficulty = Array.Empty<BotDifficulty?>();
-        /// <summary>Таймер следующего шага бота — боты ходят с заметной паузой.</summary>
+        /// <summary>Таймер следующего шага бота - боты ходят с заметной паузой.</summary>
         private DispatcherTimer? _botTimer;
         /// <summary>Пауза перед шагом бота, мс.</summary>
         private const int BotStepDelayMs = 700;
@@ -73,7 +73,7 @@ namespace CaboGame
         private static readonly SolidColorBrush NameBrush = new(Color.FromRgb(0x7E, 0x7E, 0x7E));
         private static readonly SolidColorBrush OwnNameBrush = new(Color.FromRgb(0xC8, 0xC8, 0xC8));
 
-        /// <summary>Размер карт за столом (у каждого игрока свой край) — подгоняется под высоту окна.</summary>
+        /// <summary>Размер карт за столом (у каждого игрока свой край) - подгоняется под высоту окна.</summary>
         private double SideCardW = 96;
         private double SideCardH = 135;
 
@@ -87,13 +87,13 @@ namespace CaboGame
             _link = link;
             _localSeat = localSeat;
             _engine = new GameEngine(names);
-            Title = "Cabo — сетевая партия (гость)";
+            Title = "Cabo - сетевая партия (гость)";
 
             _link.PacketReceived += OnNetPacket;
             _link.Closed += OnNetClosed;
 
             BuildSeats();
-            // Просим стартовое состояние — могло прийти раньше, чем мы подписались,
+            // Просим стартовое состояние - могло прийти раньше, чем мы подписались,
             // и один запрос мог потеряться: повторяем, пока стол не пришёл.
             var ping = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
             ping.Tick += (_, _) =>
@@ -118,7 +118,7 @@ namespace CaboGame
             _engine = new GameEngine(names);
             _engine.ImportState(_real.Export(0));
             _stateArrived = true; // у хоста стол есть с самого начала
-            Title = "Cabo — сетевая партия (хост)";
+            Title = "Cabo - сетевая партия (хост)";
 
             foreach (var peer in peers)
             {
@@ -137,7 +137,7 @@ namespace CaboGame
 
         /// <summary>
         /// Единственная точка входа действий игрока.
-        /// Хост — применить к авторитету и разослать; гость — отправить хосту.
+        /// Хост - применить к авторитету и разослать; гость - отправить хосту.
         /// </summary>
         private void Act(string kind, int index = -1, bool flag = false, int target = -1)
         {
@@ -162,7 +162,7 @@ namespace CaboGame
                 return;
             }
 
-            // Гость: отправил — стол придёт StateMsg от хоста.
+            // Гость: отправил - стол придёт StateMsg от хоста.
             _ = _link!.SendAsync(Packet.For(PacketKind.Action,
                 new ActionMsg { Seat = _localSeat, D = JsonSerializer.Serialize(action, Packet.JsonOptions) }));
         }
@@ -190,7 +190,7 @@ namespace CaboGame
             _ = conn.SendAsync(Packet.For(PacketKind.State, new StateMsg { ForSeat = conn.Seat, State = json }));
         }
 
-        /// <summary>Пакет от связи (фоновый поток) — разбор в потоке UI.</summary>
+        /// <summary>Пакет от связи (фоновый поток) - разбор в потоке UI.</summary>
         private void OnNetPacket(Packet packet) =>
             Dispatcher.BeginInvoke(new Action(() => HandlePacket(packet, _link)));
 
@@ -211,13 +211,13 @@ namespace CaboGame
                         _engine.ImportState(dto);
                         _stateArrived = true;
                     }
-                    catch (JsonException) { return; } // битый пакет — стол без изменений
+                    catch (JsonException) { return; } // битый пакет - стол без изменений
                     AfterStateArrived();
                     Render();
                     break;
 
                 case PacketKind.Action when _real != null:
-                    // Гость прислал действие — применяем к авторитету и рассылаем новый стол.
+                    // Гость прислал действие - применяем к авторитету и рассылаем новый стол.
                     ActionMsg? am = packet.Payload<ActionMsg>();
                     PlayerAction? act = am == null
                         ? null
@@ -239,7 +239,7 @@ namespace CaboGame
                     break;
 
                 case PacketKind.Ping when _real != null:
-                    // Гость запрашивает текущий стол — отвечаем только ему.
+                    // Гость запрашивает текущий стол - отвечаем только ему.
                     if (from != null) PushStateTo(from);
                     else PushState();
                     Render();
@@ -250,7 +250,7 @@ namespace CaboGame
                     _terminalNotice = true;
                     _uiMessage = "⚠ Соперник покинул стол.";
                     ShowNotice("Соперник покинул стол",
-                        "Игрок вышел из партии — продолжить игру не получится.",
+                        "Игрок вышел из партии - продолжить игру не получится.",
                         "нажмите «Хорошо», чтобы закрыть уведомление");
                     break;
 
@@ -271,12 +271,12 @@ namespace CaboGame
             if (_netLeaving) return;
             Dispatcher.BeginInvoke(new Action(() =>
             {
-                // Вежливый Leave уже показан — не перетираем сообщение об уходе.
+                // Вежливый Leave уже показан - не перетираем сообщение об уходе.
                 if (_netLeaving || _terminalNotice) return;
                 _terminalNotice = true;
                 _uiMessage = "⚠ Связь с соперником потеряна.";
                 ShowNotice("Связь с соперником потеряна",
-                    "Соединение со столом разорвано — соперник недоступен. Подключитесь снова, чтобы сыграть ещё.",
+                    "Соединение со столом разорвано - соперник недоступен. Подключитесь снова, чтобы сыграть ещё.",
                     "нажмите «Хорошо», чтобы закрыть уведомление");
             }));
         }
@@ -284,7 +284,7 @@ namespace CaboGame
         /// <summary>Закрытие окна: вернуть главное меню, вежливо сообщить соперникам об уходе, закрыть сокеты.</summary>
         private void Window_Closed(object? sender, EventArgs e)
         {
-            // Во время партии главное меню скрыто — при выходе из игры возвращаем его на экран.
+            // Во время партии главное меню скрыто - при выходе из игры возвращаем его на экран.
             Application.Current.MainWindow?.Show();
             Application.Current.MainWindow?.Activate();
 
@@ -298,7 +298,7 @@ namespace CaboGame
             {
                 _link.Closed -= OnNetClosed;
                 _link.PacketReceived -= OnNetPacket;
-                // Leave досылается перед обрывом — соперник увидит «соперник покинул стол».
+                // Leave досылается перед обрывом - соперник увидит «соперник покинул стол».
                 _ = _link.SendAsync(Packet.For(PacketKind.Leave, new { })).ContinueWith(_ => _link.Dispose());
                 return;
             }
@@ -346,8 +346,8 @@ namespace CaboGame
         }
 
         /// <summary>
-        /// Разложить ряды: у каждого игрока свой край стола (свой ряд — снизу),
-        /// колода и сброс всегда в центре — при 2, 3 и 4 игроках.
+        /// Разложить ряды: у каждого игрока свой край стола (свой ряд - снизу),
+        /// колода и сброс всегда в центре - при 2, 3 и 4 игроках.
         /// </summary>
         private void PlaceSeats()
         {
@@ -360,8 +360,8 @@ namespace CaboGame
 
             double inner = Height - WindowChrome;   // места в столе по вертикали
             // Сколько вертикальных «рядов карт» нужно по числу игроков:
-            // 2 — две горизонтальные строки; 3 — строка снизу + две боковые колонки;
-            // 4 — две строки + две колонки. Остаток уходит под центр (колода/сброс/статус).
+            // 2 - две горизонтальные строки; 3 - строка снизу + две боковые колонки;
+            // 4 - две строки + две колонки. Остаток уходит под центр (колода/сброс/статус).
             double h = n switch
             {
                 2 => (inner - 344) / 2,
@@ -375,16 +375,16 @@ namespace CaboGame
             switch (n)
             {
                 case 2:
-                    // Единственный соперник — напротив.
+                    // Единственный соперник - напротив.
                     AddTableSeat((viewer + 1) % n, 0, 1, horizontal: true, VerticalAlignment.Top);
                     break;
                 case 3:
-                    // Соперники по бокам: следующий по ходу — справа, затем — слева.
+                    // Соперники по бокам: следующий по ходу - справа, затем - слева.
                     AddTableSeat((viewer + 1) % n, 1, 2, horizontal: false, VerticalAlignment.Center);
                     AddTableSeat((viewer + 2) % n, 1, 0, horizontal: false, VerticalAlignment.Center);
                     break;
                 default:
-                    // 4 игрока: по часовой — снизу, справа, сверху, слева.
+                    // 4 игрока: по часовой - снизу, справа, сверху, слева.
                     AddTableSeat((viewer + 2) % n, 0, 1, horizontal: true, VerticalAlignment.Top);
                     AddTableSeat((viewer + 1) % n, 1, 2, horizontal: false, VerticalAlignment.Center);
                     AddTableSeat((viewer + 3) % n, 1, 0, horizontal: false, VerticalAlignment.Center);
@@ -404,10 +404,10 @@ namespace CaboGame
             Grid.SetColumn(sp.Root, col);
         }
 
-        /// <summary>Положение центральной зоны (колода · статус · сброс) — всегда по центру стола.</summary>
+        /// <summary>Положение центральной зоны (колода · статус · сброс) - всегда по центру стола.</summary>
         private void ArrangeCenter()
         {
-            // Колода и сброс — в центре стола, статус под ними.
+            // Колода и сброс - в центре стола, статус под ними.
             Grid.SetRow(CenterZone, 1);
             Grid.SetColumn(CenterZone, 1);
             CenterZone.HorizontalAlignment = HorizontalAlignment.Center;
@@ -430,7 +430,7 @@ namespace CaboGame
             DeckCaption.Visibility = Visibility.Collapsed;
             DiscardCaption.Visibility = Visibility.Collapsed;
 
-            // Взятая карта — в размер карт этого стола.
+            // Взятая карта - в размер карт этого стола.
             DrawnCardHost.Width = SideCardW;
             DrawnCardHost.Height = SideCardH;
         }
@@ -453,17 +453,17 @@ namespace CaboGame
             TurnLabel.Text = _engine.Phase switch
             {
                 GamePhase.Waiting => n == 2
-                    ? $"Ход соперника — {_engine.Players[_engine.Current].Name}"
-                    : $"Ход — {_engine.Players[_engine.Current].Name}",
-                GamePhase.SetupPeek => $"Просмотр — {_engine.Players[_engine.SetupPlayer].Name}",
-                _ => $"Ход — {_engine.CurrentPlayer.Name}" +
+                    ? $"Ход соперника - {_engine.Players[_engine.Current].Name}"
+                    : $"Ход - {_engine.Players[_engine.Current].Name}",
+                GamePhase.SetupPeek => $"Просмотр - {_engine.Players[_engine.SetupPlayer].Name}",
+                _ => $"Ход - {_engine.CurrentPlayer.Name}" +
                       (_engine.FinalTurn ? " (последний)" : "") +
                       (_engine.CaboCaller != null ? " · CABO!" : ""),
             };
             TurnLabel.Foreground = new SolidColorBrush(myControl ? Color.FromRgb(0xE0, 0xE0, 0xE0) : Color.FromRgb(0xA8, 0xA8, 0xA8));
 
             // Ожидание чужого хода: стол виден, но нажатия блокируются прозрачным слоем,
-            // а в углу стола — надпись, чей сейчас ход.
+            // а в углу стола - надпись, чей сейчас ход.
             bool waiting = _engine.Phase == GamePhase.Waiting;
             WaitBadge.Visibility = waiting ? Visibility.Visible : Visibility.Collapsed;
             WaitBadgeText.Text = $"ХОД ИГРОКА: {_engine.Players[_engine.Current].Name}";
@@ -477,7 +477,7 @@ namespace CaboGame
             for (int s = 0; s < n; s++)
             {
                 _seats[s].Label.Text = s == viewer
-                    ? $"{_engine.Players[s].Name} — ваш ряд"
+                    ? $"{_engine.Players[s].Name} - ваш ряд"
                     : _engine.Players[s].Name;
                 _seats[s].Label.Foreground = s == viewer ? OwnNameBrush : NameBrush;
                 DrawHand(_seats[s], s);
@@ -491,7 +491,7 @@ namespace CaboGame
                 double dh = SideCardH;
                 var drawn = MakeCardImage(_engine.DrawnCard, dw, dh, 3);
                 DrawnCardHost.Child = drawn;
-                // Имя — на самой картинке: панели UIA имен не отдаёт (важно для тестов и скринридеров).
+                // Имя - на самой картинке: панели UIA имен не отдаёт (важно для тестов и скринридеров).
                 SetNameRecursive(drawn, $"ваша взятая карта: {_engine.DrawnCard.Display}");
                 System.Windows.Automation.AutomationProperties.SetName(
                     DrawnCardHost, $"ваша взятая карта: {_engine.DrawnCard.Display}");
@@ -517,21 +517,15 @@ namespace CaboGame
 
             DiscardButton.Visibility = _engine.Phase == GamePhase.HoldingDrawn ? Visibility.Visible : Visibility.Collapsed;
 
-            // Набор для обмена: карты выбираются Shift + клик (всегда, даже среди закрытых),
-            // подтверждение — при выборе 2+, «Отмена» или клик по столу снимают выбор.
+            // Выбор карт: обычный клик выбирает одну, Shift + клик - несколько.
+            // Подтверждение (замена или обмен набором) - клик по взятой карте в центре стола.
             bool canSet = _engine.Phase is GamePhase.HoldingDrawn or GamePhase.MustReplace;
             int selectedCount = canSet ? _engine.MatchSelection.Count : 0;
-            SetConfirmButton.Visibility = selectedCount >= 2 ? Visibility.Visible : Visibility.Collapsed;
             SetCancelButton.Visibility = selectedCount >= 1 ? Visibility.Visible : Visibility.Collapsed;
-            if (selectedCount >= 2)
-            {
-                SetConfirmButton.Content = $"Обменять {selectedCount} → 1";
-                SetConfirmButton.IsEnabled = true;
-            }
 
             if (gameOverPhase)
             {
-                // Итоги раунда не должны скрывать уведомление — оно всплывает поверх (ZIndex).
+                // Итоги раунда не должны скрывать уведомление - оно всплывает поверх (ZIndex).
                 FillResults();
                 ResultOverlay.Visibility = Visibility.Visible;
                 NoticeOverlay.Visibility = _noticeActive ? Visibility.Visible : Visibility.Collapsed;
@@ -544,7 +538,7 @@ namespace CaboGame
 
                 if (_noticeActive)
                 {
-                    // Уведомление игроку — остальные экраны покажем только после «Хорошо»
+                    // Уведомление игроку - остальные экраны покажем только после «Хорошо»
                     NoticeOverlay.Visibility = Visibility.Visible;
                     WaitingOverlay.Visibility = Visibility.Collapsed;
                     AbilityOverlay.Visibility = Visibility.Collapsed;
@@ -560,7 +554,7 @@ namespace CaboGame
 
                     if (askAbility)
                         AbilityQuestionText.Text =
-                            $"Сброшена карта {_engine.DiscardTop!.Display} — {_engine.DiscardTop.AbilityName}.\nИспользовать способность?";
+                            $"Сброшена карта {_engine.DiscardTop!.Display} - {_engine.DiscardTop.AbilityName}.\nИспользовать способность?";
                 }
             }
 
@@ -570,7 +564,7 @@ namespace CaboGame
 
         // ======================= Боты (только хост) =======================
 
-        /// <summary>Если сейчас ходит бот — запланировать его шаг с небольшой паузой.</summary>
+        /// <summary>Если сейчас ходит бот - запланировать его шаг с небольшой паузой.</summary>
         private void ScheduleBot()
         {
             if (_real == null || _netLeaving || _botTimer != null) return;
@@ -609,7 +603,7 @@ namespace CaboGame
             }
             catch (InvalidOperationException)
             {
-                // Страховка: если выбранное действие не прошло — простое допустимое, чтобы партия не встала.
+                // Страховка: если выбранное действие не прошло - простое допустимое, чтобы партия не встала.
                 _uiMessage = string.Empty;
                 ApplyBotFallback(seat);
             }
@@ -627,7 +621,7 @@ namespace CaboGame
             catch (InvalidOperationException) { /* ход уже сменился */ }
         }
 
-        /// <summary>Показ карты: фаза Revealing пришла в состоянии — открыть её на таймере.</summary>
+        /// <summary>Показ карты: фаза Revealing пришла в состоянии - открыть её на таймере.</summary>
         private void SyncRevealOverlay()
         {
             if (_revealTimer != null) return;
@@ -652,12 +646,12 @@ namespace CaboGame
             if (DeckZone.Child == null)
             {
                 DeckZone.Child = MakeBackImage(124, 176, 3);
-                // Имя — на всем поддереве: у Border нет своего узла UIA, его видит только картинка.
+                // Имя - на всем поддереве: у Border нет своего узла UIA, его видит только картинка.
                 SetNameRecursive(DeckZone, "колода");
             }
         }
 
-        /// <summary>Сброс: последние карты лежат кучкой с наклоном, верхняя — кликабельна.</summary>
+        /// <summary>Сброс: последние карты лежат кучкой с наклоном, верхняя - кликабельна.</summary>
         private void RenderDiscard()
         {
             DiscardPileView.Children.Clear();
@@ -722,7 +716,7 @@ namespace CaboGame
                 var element = faceUp
                     ? MakeCardImage(card, w, h, 4)
                     : MakeCardBack(w, h, 4);
-                // Поворот — через LayoutTransform: габариты участия в компоновке
+                // Поворот - через LayoutTransform: габариты участия в компоновке
                 // считаются уже повёрнутыми, и WPF не режет карту по исходной рамке.
                 element.LayoutTransform = CardTransform(angle, 1);
                 element.RenderTransformOrigin = new Point(0.5, 0.5);
@@ -734,8 +728,8 @@ namespace CaboGame
                     element.BorderThickness = new Thickness(2);
                     element.Cursor = Cursors.Hand;
 
-                    // Наведение — как у стопки сброса: карта чуть увеличивается
-                    // (поворот уже в LayoutTransform — здесь только масштаб).
+                    // Наведение - как у стопки сброса: карта чуть увеличивается
+                    // (поворот уже в LayoutTransform - здесь только масштаб).
                     var hovered = element;
                     hovered.MouseEnter += (_, _) =>
                         hovered.RenderTransform = CardTransform(0, 1.07);
@@ -754,7 +748,7 @@ namespace CaboGame
                 element.MouseLeftButtonUp += (_, clickArgs) =>
                 {
                     OnCardClick(captured, capturedOwner);
-                    // Клик по карте обработан — он не должен считаться кликом «по столу» (отменой выбора).
+                    // Клик по карте обработан - он не должен считаться кликом «по столу» (отменой выбора).
                     clickArgs.Handled = true;
                 };
 
@@ -768,7 +762,7 @@ namespace CaboGame
                 }
                 else
                 {
-                    // Поворот меняет габариты местами — контейнер держит место в потоке.
+                    // Поворот меняет габариты местами - контейнер держит место в потоке.
                     var host = new Grid { Width = h, Height = w };
                     element.HorizontalAlignment = HorizontalAlignment.Center;
                     element.VerticalAlignment = VerticalAlignment.Center;
@@ -778,7 +772,7 @@ namespace CaboGame
             }
         }
 
-        /// <summary>Поворот карты (0°/90°) с масштабом для наведения — центр вращения в центре карты.</summary>
+        /// <summary>Поворот карты (0°/90°) с масштабом для наведения - центр вращения в центре карты.</summary>
         private static Transform CardTransform(double angle, double scale)
         {
             var group = new TransformGroup();
@@ -810,13 +804,15 @@ namespace CaboGame
             int index = _engine.Players[ownerSeat].Hand.IndexOf(card);
             if (index < 0) return;
 
-            // Shift + клик по своей карте после взятия — выбрать/снять карту для обмена набором.
+            // Клик по своей карте после взятия НЕ меняет её сразу, а выделяет:
+            // без Shift - ровно одна карта, Shift + клик - несколько для обмена набором.
+            // Замена/обмен подтверждаются кликом по взятой карте в центре стола.
             bool shift = (Keyboard.Modifiers & ModifierKeys.Shift) != 0;
             string? kind = _engine.Phase switch
             {
                 GamePhase.SetupPeek when isMine => PlayerAction.Kinds.PeekSetup,
                 GamePhase.HoldingDrawn or GamePhase.MustReplace when isMine =>
-                    shift ? PlayerAction.Kinds.SetMatch : PlayerAction.Kinds.Replace,
+                    shift ? PlayerAction.Kinds.SetMatch : PlayerAction.Kinds.SetSingle,
                 GamePhase.AbilityPeek when isMine => PlayerAction.Kinds.Peek,
                 GamePhase.AbilitySpy when !isMine => PlayerAction.Kinds.Spy,
                 GamePhase.AbilitySwapFirst when isMine => PlayerAction.Kinds.SwapFirst,
@@ -825,7 +821,7 @@ namespace CaboGame
             };
             if (kind == null) return;
 
-            // Стартовый подсмотр: показываем карту локально (тайна — только своя).
+            // Стартовый подсмотр: показываем карту локально (тайна - только своя).
             Card? setupReveal = null;
             if (kind == PlayerAction.Kinds.PeekSetup &&
                 !card.IsKnownBy(_localSeat) && !_showKnown)
@@ -847,7 +843,7 @@ namespace CaboGame
 
         private void TakeDiscard_Click(object sender, RoutedEventArgs e) => Act(PlayerAction.Kinds.TakeDiscard);
 
-        /// <summary>Клик по стопке сброса: пока держите взятую карту — сбросить её, иначе взять верхнюю.</summary>
+        /// <summary>Клик по стопке сброса: пока держите взятую карту - сбросить её, иначе взять верхнюю.</summary>
         private void DiscardPile_Click(object sender, MouseButtonEventArgs e)
         {
             e.Handled = true; // клик по сбросу не считается кликом «по столу»
@@ -880,7 +876,7 @@ namespace CaboGame
             DiscardHoverLabel.Visibility = Visibility.Collapsed;
         }
 
-        /// <summary>Надпись под сбросом при наведении — подсказывает действие для текущей фазы.</summary>
+        /// <summary>Надпись под сбросом при наведении - подсказывает действие для текущей фазы.</summary>
         private void UpdateDiscardHover()
         {
             if (!_discardHovered)
@@ -914,7 +910,7 @@ namespace CaboGame
             DeckHoverLabel.Visibility = Visibility.Collapsed;
         }
 
-        /// <summary>Надпись под колодой при наведении — подсказывает действие для текущей фазы.</summary>
+        /// <summary>Надпись под колодой при наведении - подсказывает действие для текущей фазы.</summary>
         private void UpdateDeckHover()
         {
             if (!_deckHovered)
@@ -937,11 +933,36 @@ namespace CaboGame
 
         private void SetCancel_Click(object sender, RoutedEventArgs e) => Act(PlayerAction.Kinds.SetToggle);
 
-        private void SetConfirm_Click(object sender, RoutedEventArgs e)
+        /// <summary>
+        /// Клик по взятой карте в центре стола подтверждает выбор: одна выбранная карта заменяется
+        /// взятой, несколько выбранных (Shift) - обмен набором «N → 1».
+        /// </summary>
+        private void DrawnSlot_Click(object sender, MouseButtonEventArgs e)
         {
+            e.Handled = true; // не считать кликом «по столу» (он снимает выбор)
+            if (!_stateArrived) return;
+            if (_engine.Phase is not (GamePhase.HoldingDrawn or GamePhase.MustReplace)) return;
+
+            int count = _engine.MatchSelection.Count;
+            if (count == 0) return;
+
+            if (count == 1)
+            {
+                var hand = _engine.Players[_localSeat].Hand;
+                int index = hand.IndexOf(_engine.MatchSelection[0]);
+                if (index >= 0) Act(PlayerAction.Kinds.Replace, index);
+                return;
+            }
+
             Act(PlayerAction.Kinds.SetConfirm);
             CheckMatchFailedNotice();
         }
+
+        private void DrawnSlot_MouseEnter(object sender, MouseEventArgs e) =>
+            DrawnCardHost.RenderTransform = new ScaleTransform(1.06, 1.06);
+
+        private void DrawnSlot_MouseLeave(object sender, MouseEventArgs e) =>
+            DrawnCardHost.RenderTransform = new ScaleTransform(1, 1);
 
         /// <summary>Неудачный обмен: показать разъяснение (один раз).</summary>
         private void CheckMatchFailedNotice()
@@ -1015,46 +1036,46 @@ namespace CaboGame
 
         // ======================= Подсказки правил (для новичков) =======================
 
-        /// <summary>Короткий совет по текущей фазе — одна строка, дополняет строку состояния.</summary>
+        /// <summary>Короткий совет по текущей фазе - одна строка, дополняет строку состояния.</summary>
         private string PhaseHint()
         {
             return _engine.Phase switch
             {
                 GamePhase.SetupPeek =>
-                    "Эти две карты до конца раунда знаете только вы — запомните их.",
+                    "Эти две карты до конца раунда знаете только вы - запомните их.",
 
                 GamePhase.ChooseAction =>
-                    "Колода: 7–12 дают способность · Сброс: без способности · CABO: +5 за ошибку.",
+                    "Колода: 7-12 дают способность · Сброс: без способности · CABO: +5 за ошибку.",
 
                 GamePhase.HoldingDrawn =>
-                    "Клик — замена · Shift + клик — выбрать 2–4 карты для обмена · клик по столу — отмена.",
+                    "Выберите карту (Shift - несколько) и кликните по взятой в центре - замена или обмен.",
 
                 GamePhase.MustReplace =>
-                    "Кликните свою карту для замены · Shift + клик — выбрать 2–4 карты для обмена.",
+                    "Выберите свою карту (Shift - несколько) и кликните по взятой в центре.",
 
                 GamePhase.ChooseAbility =>
-                    "7–8 подсмотреть · 9–10 шпион · 11–12 обмен · можно отказаться.",
+                    "7-8 подсмотреть · 9-10 шпион · 11-12 обмен · можно отказаться.",
 
                 GamePhase.AbilityPeek =>
-                    "Выберите свою карту — её увидите только вы.",
+                    "Выберите свою карту - её увидите только вы.",
 
                 GamePhase.AbilitySpy =>
-                    "Выберите чужую карту — никто не узнает.",
+                    "Выберите чужую карту - никто не узнает.",
 
                 GamePhase.AbilitySwapFirst =>
-                    "Выберите свою карту — она перейдёт сопернику.",
+                    "Выберите свою карту - она перейдёт сопернику.",
 
                 GamePhase.AbilitySwapSecond =>
-                    "Теперь выберите карту соперника — обмен вслепую.",
+                    "Теперь выберите карту соперника - обмен вслепую.",
 
-                GamePhase.Revealing => "Запомните карту — она сейчас закроется.",
+                GamePhase.Revealing => "Запомните карту - она сейчас закроется.",
 
                 GamePhase.Waiting => "Стол обновится сам, когда соперник сходит.",
 
                 GamePhase.RoundOver =>
-                    "Меньше всех — 0 очков · ошибка с CABO — +5 · камикадзе — 0 и 50.",
+                    "Меньше всех - 0 очков · ошибка с CABO - +5 · камикадзе - 0 и 50.",
 
-                GamePhase.GameOver => "Партия окончена — нажмите «Новая игра».",
+                GamePhase.GameOver => "Партия окончена - нажмите «Новая игра».",
 
                 _ => string.Empty
             };

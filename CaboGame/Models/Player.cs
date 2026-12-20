@@ -16,7 +16,7 @@ namespace CaboGame.Models
 
         public Player(string name) => Name = name;
 
-        /// <summary>Сумма очков карт на руке (0 — лучший результат).</summary>
+        /// <summary>Сумма очков карт на руке (0 - лучший результат).</summary>
         public int HandValue => Hand.Sum(c => c.Value);
 
         /// <summary>«Камикадзе»: ровно две 12 и две 13.</summary>

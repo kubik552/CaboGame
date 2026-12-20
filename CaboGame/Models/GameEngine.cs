@@ -10,9 +10,9 @@ namespace CaboGame.Models
         SetupPeek,
         /// <summary>Выбор действия: колода / сброс / CABO.</summary>
         ChooseAction,
-        /// <summary>Взята карта из колоды — её нужно сбросить или положить в руку.</summary>
+        /// <summary>Взята карта из колоды - её нужно сбросить или положить в руку.</summary>
         HoldingDrawn,
-        /// <summary>Взята карта из сброса — обязательный обмен на свою карту.</summary>
+        /// <summary>Взята карта из сброса - обязательный обмен на свою карту.</summary>
         MustReplace,
         /// <summary>Решение: использовать способность сброшенной карты выбора.</summary>
         ChooseAbility,
@@ -20,10 +20,10 @@ namespace CaboGame.Models
         AbilitySpy,
         AbilitySwapFirst,
         AbilitySwapSecond,
-        /// <summary>Карта показывается игроку (таймер закрытия — на стороне UI).</summary>
+        /// <summary>Карта показывается игроку (таймер закрытия - на стороне UI).</summary>
         Revealing,
         /// <summary>
-        /// Сетевой режим: за пультом соперник — зритель ждёт.
+        /// Сетевой режим: за пультом соперник - зритель ждёт.
         /// Состояние отображения, авторитетный движок в эту фазу не входит.
         /// </summary>
         Waiting,
@@ -44,8 +44,8 @@ namespace CaboGame.Models
     }
 
     /// <summary>
-    /// Движок игры Cabo для 2–4 игроков (сетевая партия; авторитет — у хоста).
-    /// Содержит только правила, не зависит от WPF — легко тестировать.
+    /// Движок игры Cabo для 2-4 игроков (сетевая партия; авторитет - у хоста).
+    /// Содержит только правила, не зависит от WPF - легко тестировать.
     /// </summary>
     public sealed partial class GameEngine
     {
@@ -77,14 +77,14 @@ namespace CaboGame.Models
         /// <summary>Карта, которую нужно показать игроку (способность Peek/Spy).</summary>
         public Card? RevealCard { get; private set; }
 
-        /// <summary>Выбранные игроком карты для обмена-набора (2–4 одинаковых).</summary>
+        /// <summary>Выбранные игроком карты для обмена-набора (2-4 одинаковых).</summary>
         public List<Card> MatchSelection { get; } = new List<Card>();
 
         public bool SelectingSet { get; private set; }
 
         public int? CaboCaller { get; private set; }
 
-        /// <summary>Игрок, чей ход — последний после вызова CABO.</summary>
+        /// <summary>Игрок, чей ход - последний после вызова CABO.</summary>
         public bool FinalTurn { get; private set; }
 
         /// <summary>Счётчик «кто за пультом»: UI показывает экран передачи при каждом изменении.</summary>
@@ -112,13 +112,13 @@ namespace CaboGame.Models
         /// <summary>Следующее место по кругу.</summary>
         public int NextSeat(int seat) => (seat + 1) % Players.Length;
 
-        /// <summary>Сосед по ходу (для двух игроков — единственный соперник).</summary>
+        /// <summary>Сосед по ходу (для двух игроков - единственный соперник).</summary>
         public Player Opponent => Players[NextSeat(Current)];
 
-        /// <summary>Число игроков за столом (2–4).</summary>
+        /// <summary>Число игроков за столом (2-4).</summary>
         public int PlayerCount => Players.Length;
 
-        /// <summary>Создать стол на 2–4 игроков (по имени на место).</summary>
+        /// <summary>Создать стол на 2-4 игроков (по имени на место).</summary>
         public GameEngine(params string[] names)
         {
             if (names == null || names.Length == 0)
@@ -198,7 +198,7 @@ namespace CaboGame.Models
         {
             Ensure(Phase == GamePhase.SetupPeek, "Просмотр уже завершён.");
 
-            // Каждый игрок по очереди подсматривает свои 2 карты — по кругу от стартового.
+            // Каждый игрок по очереди подсматривает свои 2 карты - по кругу от стартового.
             int next = NextSeat(SetupPlayer);
             if (next != StartingPlayer)
             {
@@ -235,7 +235,7 @@ namespace CaboGame.Models
         public void TakeFromDiscard()
         {
             Ensure(Phase == GamePhase.ChooseAction, "Сейчас нельзя брать карту из сброса.");
-            if (DiscardTop == null) throw new InvalidOperationException("Сброс пуст — возьмите карту из колоды.");
+            if (DiscardTop == null) throw new InvalidOperationException("Сброс пуст - возьмите карту из колоды.");
 
             DrawnCard = _discard[^1];
             _discard.RemoveAt(_discard.Count - 1);
@@ -243,7 +243,7 @@ namespace CaboGame.Models
             MatchSelection.Clear();
             SelectingSet = false;
             Phase = GamePhase.MustReplace;
-            LastMessage = $"Вы взяли {DrawnCard.Display} — замените им одну из своих карт.";
+            LastMessage = $"Вы взяли {DrawnCard.Display} - замените им одну из своих карт.";
         }
 
         /// <summary>Сбросить карту, взятую из колоды (способность спрашивается отдельно).</summary>
@@ -304,7 +304,7 @@ namespace CaboGame.Models
             EndTurn();
         }
 
-        // ======================= Обмен набором (2–4 одинаковых) =======================
+        // ======================= Обмен набором (2-4 одинаковых) =======================
 
         /// <summary>Снять выбор карт для обмена набором (клик по столу или кнопка «Отмена»).</summary>
         public void ClearMatchSelection()
@@ -313,8 +313,27 @@ namespace CaboGame.Models
             SelectingSet = false;
         }
 
+        /// <summary>Обычный клик (без Shift): выбрать ровно одну карту; повторный клик по ней снимает выбор.</summary>
+        public void SelectSingleMatchCard(Card card)
+        {
+            Ensure(Phase is GamePhase.HoldingDrawn or GamePhase.MustReplace,
+                "Обмен набором доступен только после взятия карты.");
+            if (!CurrentPlayer.Hand.Contains(card)) return;
+
+            if (MatchSelection.Count == 1 && ReferenceEquals(MatchSelection[0], card))
+            {
+                MatchSelection.Clear();
+                SelectingSet = false;
+                return;
+            }
+
+            MatchSelection.Clear();
+            MatchSelection.Add(card);
+            SelectingSet = true;
+        }
+
         /// <summary>
-        /// Переключить карту в наборе для обмена (Shift + клик). Доступно всегда после взятия карты —
+        /// Переключить карту в наборе для обмена (Shift + клик). Доступно всегда после взятия карты -
         /// даже если игрок не знает значений закрытых карт: совпадение проверяется при подтверждении.
         /// </summary>
         public void ToggleMatchCard(Card card)
@@ -419,7 +438,7 @@ namespace CaboGame.Models
             EndTurn();
         }
 
-        /// <summary>Найти владельца карты среди всех рукояток; -1 — не найдена.</summary>
+        /// <summary>Найти владельца карты среди всех рукояток; -1 - не найдена.</summary>
         private int FindOwner(Card card)
         {
             for (int i = 0; i < Players.Length; i++)
@@ -444,13 +463,13 @@ namespace CaboGame.Models
 
             CaboCaller = Current;
             FinalTurn = true;
-            // После CABO каждый из остальных игроков делает ещё один ход — по кругу.
+            // После CABO каждый из остальных игроков делает ещё один ход - по кругу.
             _finalTurnsLeft = Players.Length - 1;
             Current = NextSeat(Current);
             Phase = GamePhase.ChooseAction;
             LastMessage = _finalTurnsLeft == 1
                 ? $"{Players[CaboCaller.Value].Name} позвал CABO! У соперника один последний ход."
-                : $"{Players[CaboCaller.Value].Name} позвал CABO! У остальных игроков — по одному последнему ходу.";
+                : $"{Players[CaboCaller.Value].Name} позвал CABO! У остальных игроков - по одному последнему ходу.";
             ControlStamp++;
         }
 
@@ -502,7 +521,7 @@ namespace CaboGame.Models
                 {
                     scores[i] = kamikaze[i] ? 0 : KamikazeReward;
                     if (kamikaze[i])
-                        notes.Add($"{Players[i].Name}: КАМИКАДЗЕ (две 12 и две 13) — 0 очков, остальным по {KamikazeReward}!");
+                        notes.Add($"{Players[i].Name}: КАМИКАДЗЕ (две 12 и две 13) - 0 очков, остальным по {KamikazeReward}!");
                 }
             }
             else
@@ -514,14 +533,14 @@ namespace CaboGame.Models
                     scores[i] = sums[i] == min ? 0 : sums[i] + (CaboCaller == i ? CaboPenalty : 0);
 
                 if (leaders > 1 && CaboCaller == null)
-                    notes.Add($"Ничья за низкий счёт ({leaders} игрока) — лидеры получают 0 очков.");
+                    notes.Add($"Ничья за низкий счёт ({leaders} игрока) - лидеры получают 0 очков.");
 
                 if (CaboCaller is int cc)
                 {
                     if (sums[cc] == min)
-                        notes.Add($"{Players[cc].Name} верно позвал CABO — 0 очков за раунд.");
+                        notes.Add($"{Players[cc].Name} верно позвал CABO - 0 очков за раунд.");
                     else
-                        notes.Add($"{Players[cc].Name} ошибся с CABO — штраф +{CaboPenalty} очка.");
+                        notes.Add($"{Players[cc].Name} ошибся с CABO - штраф +{CaboPenalty} очка.");
                 }
             }
 
@@ -533,7 +552,7 @@ namespace CaboGame.Models
                 {
                     Players[i].TotalScore = TargetScore / 2;
                     Players[i].UsedScoreReset = true;
-                    notes.Add($"{Players[i].Name}: ровно 100 очков — счёт сброшен до 50 (раз за игру).");
+                    notes.Add($"{Players[i].Name}: ровно 100 очков - счёт сброшен до 50 (раз за игру).");
                 }
             }
 
@@ -545,8 +564,8 @@ namespace CaboGame.Models
 
             if (gameOver)
             {
-                // Меньше всего очков; при равенстве — кто лучше сыграл последний раунд,
-                // и далее — меньший номер места.
+                // Меньше всего очков; при равенстве - кто лучше сыграл последний раунд,
+                // и далее - меньший номер места.
                 var totals = Players.Select(p => p.TotalScore).ToArray();
                 int best = PickBest(totals, StartingPlayer, preferLast: false);
                 var tied = Enumerable.Range(0, n).Where(i => totals[i] == totals[best]).ToArray();
@@ -573,8 +592,8 @@ namespace CaboGame.Models
 
         /// <summary>
         /// Индекс лучшего (минимального) значения. При равенстве:
-        /// preferLast — кто дальше от стартового места (ничьи в раунде),
-        /// иначе — кто ближе к началу списка мест.
+        /// preferLast - кто дальше от стартового места (ничьи в раунде),
+        /// иначе - кто ближе к началу списка мест.
         /// </summary>
         private static int PickBest(int[] values, int fromSeat, bool preferLast)
         {
@@ -601,7 +620,7 @@ namespace CaboGame.Models
 
         private void PutOnDiscard(Card card)
         {
-            card.RevealToAll(); // карта в сбросе лежит рубашкой вниз — её видят все
+            card.RevealToAll(); // карта в сбросе лежит рубашкой вниз - её видят все
             _discard.Add(card);
         }
 
@@ -614,7 +633,7 @@ namespace CaboGame.Models
             _deck.Refill(_discard);
             _discard.Clear();
             _discard.Add(top);
-            LastMessage = "Колода пуста — остаток сброса перемешан в новую колоду.";
+            LastMessage = "Колода пуста - остаток сброса перемешан в новую колоду.";
         }
 
         /// <summary>Короткая строка состояния по текущей фазе (для центра стола).</summary>
@@ -625,13 +644,13 @@ namespace CaboGame.Models
             GamePhase.ChooseAction =>
                 (FinalTurn
                     ? "Последний ход после CABO: "
-                    : "Ваш ход: ") + "возьмите карту из колоды или сброса — либо позовите CABO.",
+                    : "Ваш ход: ") + "возьмите карту из колоды или сброса - либо позовите CABO.",
             GamePhase.HoldingDrawn =>
-                $"Взятая карта: {DrawnCard!.Display}. Замените свою, соберите набор или сбросьте её.",
+                $"Взятая карта: {DrawnCard!.Display}. Выберите свою карту и кликните по взятой в центре.",
             GamePhase.MustReplace =>
-                $"Карта {DrawnCard!.Display} из сброса заменит одну из ваших — выберите свою.",
+                $"Карта {DrawnCard!.Display} из сброса: выберите свою и кликните по взятой в центре.",
             GamePhase.ChooseAbility =>
-                $"Способность карты {DiscardTop!.Display} — {DiscardTop.AbilityName}. Использовать?",
+                $"Способность карты {DiscardTop!.Display} - {DiscardTop.AbilityName}. Использовать?",
             GamePhase.AbilityPeek => "«Подсмотреть»: выберите свою карту.",
             GamePhase.AbilitySpy => PlayerCount == 2
                 ? "«Шпион»: выберите карту соперника."
@@ -641,8 +660,8 @@ namespace CaboGame.Models
                 ? "«Обмен»: теперь выберите карту соперника."
                 : "«Обмен»: теперь выберите карту другого игрока.",
             GamePhase.Revealing => "Смотрите…",
-            GamePhase.Waiting => PlayerCount == 2 ? "Ход соперника — ждём…" : "Ход другого игрока — ждём…",
-            GamePhase.RoundOver => "Раунд окончен — подведите итоги.",
+            GamePhase.Waiting => PlayerCount == 2 ? "Ход соперника - ждём…" : "Ход другого игрока - ждём…",
+            GamePhase.RoundOver => "Раунд окончен - подведите итоги.",
             GamePhase.GameOver => "Игра окончена.",
             _ => string.Empty
         };
